@@ -17,7 +17,6 @@
 .event-card > span { display: grid; gap: 4px; }
 .event-card small { color: var(--muted); }
 .page-portfolio .site-header__inner > [data-language-controls] { pointer-events: auto; }
-.page-portfolio .site-header .event-menu { visibility: visible; pointer-events: auto; }
 .page-portfolio .site-header__inner { width: min(100%, 1120px); }
 .page-portfolio .site-header__inner > [data-language-controls] { position: absolute; top: 14px; right: clamp(9px, 2vw, 28px); }
 .page-portfolio .site-header .site-actions { right: calc(clamp(9px, 2vw, 28px) + 77px); }
@@ -34,7 +33,6 @@
   .page-portfolio .site-header__inner .brand { display: none; }
   .page-portfolio .site-header .site-nav > a { display: none; }
   .page-portfolio .site-header .site-nav { padding-inline-start: 5px; }
-  .page-portfolio .site-header .event-menu__panel { right: auto; left: 0; }
   .header .header-inner { grid-template-columns: auto 1fr auto; }
   .header .header-inner .header-actions { grid-row: 2; grid-column: 2; justify-self: center; }
   .header .header-inner > [data-language-controls] { grid-column: 3; grid-row: 1; }
@@ -48,6 +46,5 @@
     max-width: calc(100vw - 175px);
   }
   .page-portfolio .site-header .site-nav > a { display: block; }
-  .page-portfolio .site-header .event-menu { order: -1; }
   .terminal-actions .page-switch { padding-inline: 8px; }
 }
