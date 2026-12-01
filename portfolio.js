@@ -78,6 +78,8 @@ function renderGithubActivity(snapshot) {
   const months = document.getElementById("github-months");
   if (!grid || !months) return;
 
+  const locale = document.documentElement.lang === "nl" ? "nl-NL" : "en-GB";
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const contributions = new Map(snapshot.days.map(([date, count, level]) => [date, { count, level }]));
   grid.replaceChildren();
   months.replaceChildren();
@@ -101,14 +103,14 @@ function renderGithubActivity(snapshot) {
         const dateKey = date.toISOString().slice(0, 10);
         const activity = contributions.get(dateKey) || { count: 0, level: 0 };
         day.dataset.level = String(activity.level);
-        day.title = activity.count + (activity.count === 1 ? " contribution" : " contributions") + " on " +
-          new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date);
+        const countLabel = portfolioText(activity.count === 1 ? "{0} contribution" : "{0} contributions", activity.count);
+        day.title = portfolioText("{0} on {1}", countLabel, dateFormat.format(date));
       }
       week.append(day);
 
       if (date >= start && date <= end && date.getUTCDate() === 1) {
         const month = document.createElement("span");
-        month.textContent = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(date);
+        month.textContent = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(date);
         month.style.left = (weekIndex * 12) + "px";
         months.append(month);
       }
@@ -121,12 +123,22 @@ function renderGithubActivity(snapshot) {
   grid.style.width = graphWidth;
   months.style.width = graphWidth;
   const total = snapshot.days.reduce((sum, [, count]) => sum + count, 0);
-  grid.setAttribute("aria-label", total + " GitHub contributions from " + snapshot.start + " to " + snapshot.end);
-  document.querySelector(".github-activity__scroll").setAttribute("aria-label", "GitHub contributions from " + snapshot.start + " to " + snapshot.end);
-  document.querySelector(".github-activity__footer strong").textContent = total.toLocaleString("en-GB");
+  const startLabel = dateFormat.format(start);
+  const endLabel = dateFormat.format(end);
+  grid.setAttribute("aria-label", portfolioText("{0} GitHub contributions from {1} to {2}", total, startLabel, endLabel));
+  document.querySelector(".github-activity__scroll").setAttribute("aria-label", portfolioText("GitHub contributions from {0} to {1}", startLabel, endLabel));
+  document.querySelector(".github-activity__footer strong").textContent = total.toLocaleString(locale);
 }
 
-renderGithubActivity(githubSnapshot);
+let activitySnapshot = githubSnapshot;
+function updateActivityLanguage() {
+  renderGithubActivity(activitySnapshot);
+  if (activitySnapshot !== githubSnapshot) {
+    document.querySelector(".github-activity__footer > span:last-child").textContent = portfolioText("Updated from GitHub");
+  }
+}
+updateActivityLanguage();
+window.addEventListener("portfolio-language-change", updateActivityLanguage);
 
 async function refreshGithubActivity() {
   try {
@@ -139,8 +151,8 @@ async function refreshGithubActivity() {
       .map(({ date, count, level }) => [date, count, level])
       .sort((a, b) => a[0].localeCompare(b[0]));
     if (days.length < 350) return;
-    renderGithubActivity({ start: days[0][0], end: days[days.length - 1][0], days });
-    document.querySelector(".github-activity__footer > span:last-child").textContent = "Updated from GitHub";
+    activitySnapshot = { start: days[0][0], end: days[days.length - 1][0], days };
+    updateActivityLanguage();
   } catch {
     // Keep the dated snapshot visible when the public API is unavailable.
   }

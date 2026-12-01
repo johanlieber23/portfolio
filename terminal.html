@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="./portfolio.css?v=koth" />
     <link rel="stylesheet" href="./backdrop.css?v=fox-cross-card" />
     <link rel="stylesheet" href="./terminal.css?v=compact-lines" />
+  <link rel="stylesheet" href="./site-controls.css" />
+  <script src="./locale-nl.js" defer></script>
+  <script src="./locale.js" defer></script>
     <link rel="preload" href="./media/yodapixel.webp" as="image" />
     <link rel="preload" href="./media/yoda-looking-right.png" as="image" />
     <link rel="preload" href="./media/yoda-wave.png" as="image" />
@@ -33,10 +36,12 @@
         </svg>
         Classic view
       </a>
+      <a class="button button--secondary page-switch" href="./index.html#events">Events</a>
       <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
         <span class="theme-toggle__icon" aria-hidden="true">☀</span>
         <span class="theme-toggle__icon" aria-hidden="true">☾</span>
       </button>
+      <span data-language-controls></span>
     </nav>
 
     <main class="site-main terminal-stage terminal-stage--booting" aria-labelledby="terminal-title">
@@ -94,13 +99,14 @@
           <button type="button" data-command="about">about</button>
           <button type="button" data-command="projects">projects</button>
           <button type="button" data-command="cat about/skills.txt">cat skills.txt</button>
+          <button type="button" data-command="events">events</button>
           <button type="button" data-command="contact">contact</button>
         </div>
       </nav>
 
       <footer class="shell__hint" aria-hidden="true">
-        Start with <span class="kbd">help</span>, <span class="kbd">about</span>, or
-        <span class="kbd">projects</span>
+        Start with <span class="kbd">help</span>, <span class="kbd">about</span>,
+        <span class="kbd">projects</span>, or <span class="kbd">events</span>
       </footer>
       </div>
     </main>

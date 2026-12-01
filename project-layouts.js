@@ -3,8 +3,8 @@
   const grid = section.querySelector(".project-list");
   const projects = Array.from(grid.querySelectorAll("article.project"), (card) => ({
     card,
-    title: card.querySelector("h3").textContent,
-    category: card.querySelector(".project__top span").textContent,
+    title: card.querySelector("h3"),
+    category: card.querySelector(".project__top span"),
   }));
   const layout = new URLSearchParams(location.search).get("projects");
   if (layout === "grid") {
@@ -39,6 +39,12 @@
     if (!useIndex) project.card.scrollIntoView();
   }
 
+  function mirrorText(target, source) {
+    const update = () => { target.textContent = source.textContent; };
+    update();
+    window.addEventListener("portfolio-language-change", update);
+  }
+
   let reveal;
   if (layout === "accordion") {
     preview.classList.add("project-preview--accordion");
@@ -48,9 +54,9 @@
       details.name = "portfolio-projects";
       const summary = document.createElement("summary");
       const label = document.createElement("span");
-      label.textContent = title;
+      mirrorText(label, title);
       const tag = document.createElement("small");
-      tag.textContent = category;
+      mirrorText(tag, category);
       summary.append(label, tag);
       details.append(summary, card);
       preview.append(details);
@@ -69,19 +75,23 @@
       controls.className = "project-preview__controls";
       const previous = document.createElement("button");
       previous.type = "button";
-      previous.textContent = "Previous project";
       const next = document.createElement("button");
       next.type = "button";
-      next.textContent = "Next project";
       const position = document.createElement("span");
       position.setAttribute("role", "status");
       const label = document.createElement("span");
       label.className = "project-preview__sr-only";
       let current = 0;
+      const updateLabels = () => {
+        previous.textContent = portfolioText("Previous project");
+        next.textContent = portfolioText("Next project");
+        label.textContent = portfolioText("Viewing {0}.", projects[current].title.textContent);
+      };
+      window.addEventListener("portfolio-language-change", updateLabels);
       reveal = (project) => {
         current = projects.indexOf(project);
         showProject(project);
-        label.textContent = "Viewing " + project.title + ".";
+        updateLabels();
         position.replaceChildren((current + 1) + " / " + projects.length, label);
       };
       previous.addEventListener("click", () => reveal(projects[(current - 1 + projects.length) % projects.length]));
@@ -92,10 +102,14 @@
       preview.classList.add("project-preview--index");
       const nav = document.createElement("nav");
       nav.className = "project-preview__navigation";
-      nav.setAttribute("aria-label", "Project index");
       const picker = document.createElement("select");
       picker.className = "project-preview__picker";
-      picker.setAttribute("aria-label", "Choose a project");
+      const updateLabels = () => {
+        nav.setAttribute("aria-label", portfolioText("Project index"));
+        picker.setAttribute("aria-label", portfolioText("Choose a project"));
+      };
+      updateLabels();
+      window.addEventListener("portfolio-language-change", updateLabels);
 
       function chooseProject(project) {
         reveal(project);
@@ -108,9 +122,9 @@
         const link = document.createElement("a");
         link.href = "#" + card.id;
         const name = document.createElement("span");
-        name.textContent = title;
+        mirrorText(name, title);
         const label = document.createElement("small");
-        label.textContent = category;
+        mirrorText(label, category);
         link.append(name, label);
         link.addEventListener("click", (event) => {
           if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -119,7 +133,7 @@
         });
         const option = document.createElement("option");
         option.value = card.id;
-        option.textContent = title;
+        mirrorText(option, title);
         picker.append(option);
         return link;
       });

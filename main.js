@@ -4,8 +4,10 @@ const projects = [...document.querySelectorAll("[data-file]")];
 const filters = document.querySelector(".filters");
 const filterButtons = [...filters.querySelectorAll("button")];
 const tally = document.querySelector(".tally");
+let selectedFilter = "all";
 
 function filterProjects(category) {
+  selectedFilter = category;
   for (const button of filterButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.filter === category));
   }
@@ -14,11 +16,12 @@ function filterProjects(category) {
     project.hidden = category !== "all" && project.dataset.category !== category;
     if (!project.hidden) count++;
   }
-  tally.textContent = count + (count === 1 ? " project" : " projects");
+  tally.textContent = portfolioText(count === 1 ? "{0} project" : "{0} projects", count);
 }
 
 filters.hidden = false;
 filterProjects("all");
+window.addEventListener("portfolio-language-change", () => filterProjects(selectedFilter));
 for (const button of filterButtons) {
   button.addEventListener("click", () => filterProjects(button.dataset.filter));
 }
@@ -52,19 +55,29 @@ const input = document.querySelector("#command-input");
 const output = document.querySelector("#terminal-output");
 const files = new Map(projects.map(project => [
   project.dataset.file + ".txt",
-  project.querySelector(".project-detail > p").textContent
+  project.querySelector(".project-detail > p")
 ]));
 const navigation = new Map([
   ["work", "#work"], ["archive", "#archive"], ["about", "#about"],
   ["experience", "#experience"], ["highlights", "#highlights"], ["contact", "#contact"]
 ]);
 const commands = {
-  help: () => "help · about · projects · contact · ls · cat <file> · pwd · clear\nopen <section> — work, archive, about, experience, highlights or contact",
+  help: () => "help · about · projects · events · contact · ls · cat <file> · pwd · clear\nopen <section> — work, archive, about, experience, highlights or contact",
   about: () => "Lenny Bos · Cyber Security student at HvA\nFocus: threat hunting, detection engineering and identity security.\nIncoming graduation intern at Rijkswaterstaat, February 2027.",
   projects: () => projects.map(project => project.querySelector(".project-title").textContent).join("\n"),
+  events: () => {
+    for (const [label, href] of portfolioEvents) {
+      const row = document.createElement("p");
+      const link = document.createElement("a");
+      link.textContent = portfolioText(label);
+      link.href = href;
+      row.append(link);
+      output.append(row);
+    }
+  },
   contact: () => "Email: lenny.bos07@gmail.com\nLinkedIn: linkedin.com/in/lennybos\nGitHub: github.com/johanlieber23\nOpen to graduate and entry-level roles from July 2027.",
   ls: () => [...files.keys()].join("\n"),
-  cat: file => files.get(file) ?? "File not found. Type ls for the available project files.",
+  cat: file => files.get(file)?.textContent ?? "File not found. Type ls for the available project files.",
   pwd: () => "/home/guest/portfolio",
   clear: () => { output.replaceChildren(); },
   open: section => {
@@ -92,7 +105,7 @@ function runCommand(value) {
   const [command, argument] = commandLine.toLowerCase().split(/\s+/, 2);
   appendLine("guest@lenny:~$ " + commandLine, "command-echo");
   const answer = Object.hasOwn(commands, command) ? commands[command](argument) : "Unknown command. Type help for available commands.";
-  if (answer) appendLine(answer);
+  if (answer) appendLine(portfolioText(answer));
   output.scrollTop = output.scrollHeight;
 }
 

@@ -7,7 +7,7 @@ function setTheme(theme) {
   themeToggle?.setAttribute("aria-pressed", String(isDark));
   themeToggle?.setAttribute(
     "aria-label",
-    isDark ? "Enable light mode" : "Enable dark mode",
+    portfolioText(isDark ? "Enable light mode" : "Enable dark mode"),
   );
 }
 
@@ -19,6 +19,8 @@ themeToggle?.addEventListener("click", () => {
   localStorage.setItem("portfolio-theme", nextTheme);
   setTheme(nextTheme);
 });
+
+window.addEventListener("portfolio-language-change", () => setTheme(document.documentElement.dataset.theme));
 
 if (document.body.classList.contains("page-portfolio")) {
   const updateHeader = () => document.body.classList.toggle("header-visible", scrollY > 32);

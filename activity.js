@@ -20,29 +20,34 @@ const lastDay = Date.parse(githubSnapshot.end);
 const dayLength = 86_400_000;
 const startOfWeek = firstDay - new Date(firstDay).getUTCDay() * dayLength;
 const cellCount = Math.ceil(((lastDay - startOfWeek) / dayLength + 1) / 7) * 7;
-const activityCells = document.createDocumentFragment();
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+function renderActivity() {
+  const activityCells = document.createDocumentFragment();
+  const locale = document.documentElement.lang === "nl" ? "nl-NL" : "en-GB";
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
 
-for (let index = 0; index < cellCount; index++) {
-  const date = new Date(startOfWeek + index * dayLength);
-  const cell = document.createElement("span");
-  cell.className = "activity-day";
-  if (date >= firstDay && date <= lastDay) {
-    const { count, level } = activityDays.get(date.toISOString().slice(0, 10)) ?? { count: 0, level: 0 };
-    cell.dataset.level = level;
-    cell.title = dateFormat.format(date) + " · " + count + (count === 1 ? " contribution" : " contributions");
+  for (let index = 0; index < cellCount; index++) {
+    const date = new Date(startOfWeek + index * dayLength);
+    const cell = document.createElement("span");
+    cell.className = "activity-day";
+    if (date >= firstDay && date <= lastDay) {
+      const { count, level } = activityDays.get(date.toISOString().slice(0, 10)) ?? { count: 0, level: 0 };
+      cell.dataset.level = level;
+      cell.title = dateFormat.format(date) + " · " + portfolioText(count === 1 ? "{0} contribution" : "{0} contributions", count);
+    }
+    activityCells.append(cell);
   }
-  activityCells.append(cell);
-}
 
-const total = githubSnapshot.days.reduce((sum, [, count]) => sum + count, 0);
-document.querySelector("#activity-total").textContent = total;
-activityGrid.setAttribute("aria-label", total + " contributions from " + dateFormat.format(firstDay) + " to " + dateFormat.format(lastDay));
-activityGrid.append(activityCells);
-const activityScroll = activityGrid.parentElement;
-activityScroll.hidden = false;
-activityScroll.tabIndex = 0;
-activityScroll.setAttribute("role", "region");
-activityScroll.setAttribute("aria-label", "GitHub contribution heatmap");
+  const total = githubSnapshot.days.reduce((sum, [, count]) => sum + count, 0);
+  document.querySelector("#activity-total").textContent = total;
+  activityGrid.setAttribute("aria-label", portfolioText("{0} contributions from {1} to {2}", total, dateFormat.format(firstDay), dateFormat.format(lastDay)));
+  activityGrid.replaceChildren(activityCells);
+  const activityScroll = activityGrid.parentElement;
+  activityScroll.hidden = false;
+  activityScroll.tabIndex = 0;
+  activityScroll.setAttribute("role", "region");
+  activityScroll.setAttribute("aria-label", portfolioText("GitHub contribution heatmap"));
+}
+renderActivity();
+window.addEventListener("portfolio-language-change", renderActivity);
 
 

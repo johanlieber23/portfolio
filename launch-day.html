@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="How Stefano van Tongeren and I built Proof and reached the top 10 at Launch Day Paris." />
+  <title>Launch Day Paris | Lenny Bos</title>
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./portfolio.css" />
+  <link rel="stylesheet" href="./backdrop.css" />
+  <link rel="stylesheet" href="./site-controls.css" />
+  <link rel="stylesheet" href="./detail-page.css" />
+  <link rel="stylesheet" href="./launch-day.css?v=logo-alignment" />
+  <script src="./locale-nl.js" defer></script>
+  <script src="./locale.js" defer></script>
+  <script src="./launch-day.js" defer></script>
+  <script src="./scenes.js" defer></script>
+</head>
+<body class="detail-page">
+  <div class="portfolio-backdrop" aria-hidden="true"><canvas data-scene="backdrop" data-panorama></canvas></div>
+  <header class="detail-header">
+    <div class="detail-header__inner">
+      <a href="./index.html#events">Back to events</a>
+      <span data-language-controls></span>
+    </div>
+  </header>
+  <main class="site-main detail-main">
+    <article aria-labelledby="launch-title">
+      <div class="detail-hero detail-split">
+        <div class="launch-hero__copy">
+          <p class="detail-meta"><time datetime="2026-11-28">28 November 2026</time> · Eugenia School, Paris, France</p>
+          <h1 id="launch-title">Launch Day Paris</h1>
+          <p>Stefano van Tongeren and I built Proof at Launch Day Paris and finished in the top 10 out of around 70 teams.</p>
+          <div class="launch-actions">
+            <a class="button launch-button" href="#how-proof-works" data-play-film>Watch the launch film</a>
+            <a class="button launch-button launch-button--icon" href="https://github.com/apolloclaws-oss/LaunchDay" target="_blank" rel="noopener noreferrer" aria-label="Proof source code on GitHub" title="Proof source code on GitHub">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .94-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.09-1.15 3.09-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.13 5.55.4.35.76 1.04.76 2.08v3.2c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg>
+            </a>
+          </div>
+          <div class="launch-credits">
+            <img src="./media/launch-day-mollie.svg" alt="Mollie" width="72" height="36" />
+            <span>×</span>
+            <img class="launch-credits__openai" src="./media/launch-day-openai.svg" alt="OpenAI" width="114" height="51" />
+          </div>
+        </div>
+        <figure class="detail-figure launch-stage">
+          <img src="./media/launch-day-stage.jpg" alt="Proof on stage at Launch Day Paris" width="2880" height="2160" fetchpriority="high" />
+          <span class="launch-sticker">Top 10</span>
+        </figure>
+      </div>
+      <section class="launch-project" aria-labelledby="launch-project-title">
+        <h2 id="launch-project-title">What we built</h2>
+        <p>Stefano and I built Proof to give hackathon organisers a better idea of how many people will show up. An organiser creates an event page and shares one registration link. Only confirmed deposits count towards the public total, which helps when booking a room or ordering food. At the door, the organiser uses a private guest list to check people in by booking code.</p>
+      </section>
+      <section class="detail-panel launch-proof" aria-labelledby="how-proof-works">
+        <h2 id="how-proof-works" tabindex="-1">How Proof works</h2>
+        <p>Our idea was to reserve a spot with a €1 deposit via Mollie. If you show up, you pay nothing. If you miss the event, you lose the euro. In the demo, Mollie runs in test mode and check-in refunds the test deposit.</p>
+        <div class="launch-actions">
+          <a href="https://proof-launchday.vercel.app/">Proof demo</a>
+          <a href="https://github.com/apolloclaws-oss/LaunchDay" target="_blank" rel="noopener noreferrer">GitHub source code</a>
+        </div>
+        <video id="launch-film" controls playsinline preload="metadata" aria-label="Proof launch film">
+          <source src="https://stongeren.github.io/writeups/launch-day/proof-film.mp4" type="video/mp4" />
+        </video>
+        <p class="launch-film-error" hidden>Couldn’t start the film. Try the play button or open the film directly.</p>
+        <a class="launch-film-direct" href="https://stongeren.github.io/writeups/launch-day/proof-film.mp4" hidden>Open the launch film</a>
+      </section>
+      <section class="detail-panel detail-split" aria-labelledby="launch-story-title">
+        <div>
+          <h2 id="launch-story-title">A day at Eugenia School</h2>
+          <p>On 28 November 2026, I joined the Launch Day hackathon at Eugenia School in Paris. Mollie made the event possible with support from OpenAI.</p>
+          <p>This was our first hackathon. The idea came from seeing how hard it was to predict attendance from free sign-ups at Launch Day itself. After feedback from the jury, we focused Proof on hackathons and events.</p>
+          <a href="https://luma.com/fg1lny5k">Official event page</a>
+        </div>
+        <figure class="detail-figure"><img src="./media/launch-day-selfie.jpg" alt="Selfie from Launch Day Paris" width="2880" height="2160" loading="lazy" /></figure>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
+

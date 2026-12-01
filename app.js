@@ -25,10 +25,11 @@ const yodaImages = {
 function setYodaImage(stateName) {
   yodaGuideEl.classList.remove("yoda-guide--talking");
   yodaImageEl.src = yodaImages[stateName];
-  yodaImageEl.alt = stateName === "sleeping" ? "Sleeping pixel art Yoda" : "Pixel art Yoda";
+  yodaImageEl.alt = portfolioText(stateName === "sleeping" ? "Sleeping pixel art Yoda" : "Pixel art Yoda");
 }
 
 async function typeYodaSpeech(message, duration = 1400) {
+  message = portfolioText(message);
   const sequence = ++yodaSpeechSequence;
   clearTimeout(yodaTypingTimer);
   yodaSpeaking = true;
@@ -63,8 +64,8 @@ function isAtRoot() {
 }
 
 function guideBackToRoot(destination) {
-  printLine(`You are currently in ${displayPath(state.cwd)}. Type 'cd ..' before opening ${destination}.`, "error");
-  setYodaTip(`First type 'cd ..' to go back. Then you can open ${destination}.`);
+  printLine(portfolioText("You are currently in {0}. Type 'cd ..' before opening {1}.", displayPath(state.cwd), destination), "error");
+  setYodaTip(portfolioText("First type 'cd ..' to go back. Then you can open {0}.", destination));
 }
 
 function renderTalkingYoda() {
@@ -141,13 +142,14 @@ function setPrompt() {
 function setNameMode(active) {
   formEl.classList.toggle("input--name", active);
   if (active) {
-    promptEl.textContent = "login:";
+    promptEl.textContent = portfolioText("login:");
   } else {
     setPrompt();
   }
 }
 
-function printLine(text, variant) {
+function printLine(text, variant, translate = true) {
+  if (translate && variant !== "command") text = portfolioText(text);
   const div = document.createElement("div");
   div.className = variant ? `line line--${variant}` : "line";
   const urlPattern = /(?:https?:\/\/[^\s]+|\.\/[\w/-]+\.(?:html|pdf|png)(?:#[\w-]+)?)/g;
@@ -183,7 +185,7 @@ function printPathListing(lines, directoryPath) {
     button.className = "terminal-file";
     button.type = "button";
     button.textContent = displayName;
-    button.title = `Run: ${command}`;
+    button.title = portfolioText("Run: {0}", command);
     button.addEventListener("click", () => {
       inputEl.value = command;
       formEl.requestSubmit();
@@ -229,6 +231,7 @@ const content = {
       "Explore:",
       "  about       learn about me",
       "  projects    explore my work",
+      "  events      browse events",
       "  contact     contact details",
       "  socials     profiles and links",
       "",
@@ -375,7 +378,6 @@ const fs = {
             "https://certs.ine.com/be597e32-3354-403e-9b17-cd4957b61afb",
             "",
             "Cisco CyberOps Associate - Cisco (2026)",
-            "Certificate: ./media/cyberops-certificate-lenny-bos.png",
           ],
         },
         "education.txt": {
@@ -664,6 +666,7 @@ const COMMANDS = [
   "about",
   "whoami",
   "projects",
+  "events",
   "contact",
   "socials",
   "echo",
@@ -794,7 +797,7 @@ function handlePreName(input) {
   state.hasName = true;
   setNameMode(false);
 
-  void typeYodaSpeech(`Hello, ${name}! Welcome to Lenny's terminal.`);
+  void typeYodaSpeech(portfolioText("Hello, {0}! Welcome to Lenny's terminal.", name));
   yodaVideoEl.pause();
   cancelAnimationFrame(yodaAnimationFrame);
   clearTimeout(yodaWaveTimer);
@@ -804,7 +807,7 @@ function handlePreName(input) {
     void typeYodaSpeech("Type 'help' to see all available commands!");
   }, 3000);
 
-  printLine(`Welcome, ${state.user}.`);
+  printLine(portfolioText("Welcome, {0}.", state.user));
   printLine("Type 'help' to explore.", "muted");
 }
 
@@ -830,7 +833,7 @@ function runCommand(raw) {
 
   if (cmdLower === "help" || cmdLower === "?") {
     printBlock(content.help());
-    setYodaTip("Start with 'projects' to explore Lenny's work, or try 'about' to learn more about him.");
+    setYodaTip("Try 'projects' to explore Lenny's work, 'events' for events or 'about' to learn more about him.");
     return;
   }
 
@@ -844,7 +847,7 @@ function runCommand(raw) {
     const target = resolvePath(arg || ".", state.cwd);
     const res = listDir(target);
     if (res.error) {
-      printLine(`ls: ${res.error}`, "error");
+      printLine(`ls: ${portfolioText(res.error)}`, "error");
       setYodaTip("That location could not be listed. Type 'pwd' to check where you are.");
       return;
     }
@@ -862,12 +865,12 @@ function runCommand(raw) {
     const requestedFolder = arg.replace(/^\.\//, "").replace(/\/$/, "");
     const isTopLevelFolder = fs.children?.[requestedFolder]?.type === "dir";
     if (!isAtRoot() && requestedFolder === state.cwd[state.cwd.length - 1]) {
-      printLine(`You are already in ${displayPath(state.cwd)}.`, "muted");
+      printLine(portfolioText("You are already in {0}.", displayPath(state.cwd)), "muted");
       setYodaTip("You're already in this folder. Type 'ls' to see its files.");
       return;
     }
     if (!isAtRoot() && isTopLevelFolder) {
-      guideBackToRoot(`the '${requestedFolder}' folder`);
+      guideBackToRoot(portfolioText("the '{0}' folder", requestedFolder));
       return;
     }
     const target = resolvePath(arg || "~", state.cwd);
@@ -887,14 +890,14 @@ function runCommand(raw) {
         printLine("You are already in the main folder.", "muted");
         setYodaTip("You're already at the main folder. Try 'ls', 'about', or 'projects'.");
       } else {
-        printLine(`You are already in ${displayPath(state.cwd)}.`, "muted");
+        printLine(portfolioText("You are already in {0}.", displayPath(state.cwd)), "muted");
         setYodaTip("You're already in this folder. Type 'ls' to see its files.");
       }
       return;
     }
     state.cwd = target;
     setPrompt();
-    setYodaTip(`You're now in ${displayPath(target)}. Type 'ls' to see what's inside.`);
+    setYodaTip(portfolioText("You're now in {0}. Type 'ls' to see what's inside.", displayPath(target)));
     return;
   }
 
@@ -906,7 +909,7 @@ function runCommand(raw) {
       const exampleFile = Object.entries(currentDirectory?.children ?? {})
         .find(([, node]) => node.type === "file")?.[0];
       setYodaTip(exampleFile
-        ? `Add a filename after 'cat', for example: cat ${exampleFile}`
+        ? portfolioText("Add a filename after 'cat', for example: cat {0}", exampleFile)
         : "Add a filename after 'cat'. Type 'ls' to see the available files.");
       return;
     }
@@ -917,12 +920,12 @@ function runCommand(raw) {
       if (!isAtRoot() && arg.startsWith(`${currentFolder}/`)) {
         const localName = arg.slice(currentFolder.length + 1);
         if (getNode(resolvePath(localName, state.cwd))?.type === "file") {
-          printLine(`You are already inside ${currentFolder}. Use 'cat ${localName}'.`, "error");
-          setYodaTip(`You're already in this folder. Type 'cat ${localName}' without '${currentFolder}/'.`);
+          printLine(portfolioText("You are already inside {0}. Use 'cat {1}'.", currentFolder, localName), "error");
+          setYodaTip(portfolioText("You're already in this folder. Type 'cat {0}' without '{1}/'.", localName, currentFolder));
           return;
         }
       }
-      printLine(`cat: ${res.error}`, "error");
+      printLine(`cat: ${portfolioText(res.error)}`, "error");
       setYodaTip("I can't read that file. Type 'ls' and copy one of the filenames exactly.");
       return;
     }
@@ -960,6 +963,23 @@ function runCommand(raw) {
     return;
   }
 
+  if (cmdLower === "events") {
+    printLine("Events", "accent");
+    for (const [label, href] of portfolioEvents) {
+      const row = document.createElement("div");
+      row.className = "line";
+      const link = document.createElement("a");
+      link.className = "terminal-link";
+      link.href = href;
+      link.textContent = portfolioText(label);
+      row.append(link);
+      outputEl.append(row);
+    }
+    scrollToBottom();
+    setYodaTip("Open a link to read about the event.");
+    return;
+  }
+
   if (cmdLower === "contact") {
     printBlock(content.contact());
     setYodaTip("You can email Lenny or use the 'socials' command to see all his profile links.");
@@ -979,33 +999,33 @@ function runCommand(raw) {
   }
 
   if (cmdLower === "echo") {
-    printLine(trimmed.slice(5));
+    printLine(trimmed.slice(5), undefined, false);
     return;
   }
 
   const enteredPath = resolvePath(trimmed, state.cwd);
   if (!trimmed.includes(" ") && getNode(enteredPath)?.type === "file") {
-    printLine(`'${trimmed}' is a file, not a command.`, "error");
-    setYodaTip(`To read it, type 'cat ${trimmed}'.`);
+    printLine(portfolioText("'{0}' is a file, not a command.", trimmed), "error");
+    setYodaTip(portfolioText("To read it, type 'cat {0}'.", trimmed));
     return;
   }
 
   if (["open", "go"].includes(cmdLower)) {
     const destination = rest.join(" ").trim() || "a folder";
-    printLine(`'${cmdLower}' is not used in this terminal.`, "error");
+    printLine(portfolioText("'{0}' is not used in this terminal.", cmdLower), "error");
     if (!isAtRoot()) {
-      setYodaTip(`First type 'cd ..' to go back. Then use 'cd ${destination}' to enter that folder.`);
+      setYodaTip(portfolioText("First type 'cd ..' to go back. Then use 'cd {0}' to enter that folder.", destination));
     } else {
-      setYodaTip(`Use 'cd ${destination}' to enter a folder, or type 'projects' to open the projects section.`);
+      setYodaTip(portfolioText("Use 'cd {0}' to enter a folder, or type 'projects' to open the projects section.", destination));
     }
     return;
   }
 
-  printLine(`Command not found: ${trimmed}`, "error");
+  printLine(portfolioText("Command not found: {0}", trimmed), "error");
   const suggestion = closestCommand(cmdLower);
   if (suggestion && suggestion.distance <= 2) {
-    printLine(`Did you mean '${suggestion.command}'?`, "muted");
-    setYodaTip(`That looks close to '${suggestion.command}'. Try typing it again.`);
+    printLine(portfolioText("Did you mean '{0}'?", suggestion.command), "muted");
+    setYodaTip(portfolioText("That looks close to '{0}'. Try typing it again.", suggestion.command));
   } else {
     printLine("Type 'help' to see available commands.", "muted");
     setYodaTip("I don't know that command yet. Type 'help' to see the commands you can use.");
@@ -1019,12 +1039,12 @@ function sleep(ms) {
 function bootStatus(label, totalWidth = 44) {
   const suffix = " [ OK ]";
   const dots = Math.max(4, totalWidth - label.length - suffix.length);
-  return `${label}${".".repeat(dots)}${suffix}`;
+  return `${portfolioText(label)}${".".repeat(dots)}${suffix}`;
 }
 
 function kernelLine(seconds, message) {
   const ts = seconds.toFixed(6).padStart(12, " ");
-  return `[${ts}] ${message}`;
+  return `[${ts}] ${portfolioText(message)}`;
 }
 
 async function printLinesFast(lines, delayMs) {
@@ -1095,7 +1115,7 @@ async function runBootSequence() {
 
   for (const mod of modules) {
     t += 0.018 + Math.random() * 0.022;
-    kernelBoot.push(kernelLine(t, `${mod}: module loaded`));
+    kernelBoot.push(kernelLine(t, portfolioText("{0}: module loaded", mod)));
   }
 
   kernelBoot.push(
@@ -1132,8 +1152,8 @@ async function runBootSequence() {
 
   const systemdLines = [];
   for (const unit of units) {
-    systemdLines.push({ text: `         Starting ${unit}...`, variant: "muted" });
-    systemdLines.push({ text: bootStatus(`Started ${unit}`, 52), variant: "ok" });
+    systemdLines.push({ text: portfolioText("         Starting {0}...", unit), variant: "muted" });
+    systemdLines.push({ text: bootStatus(portfolioText("Started {0}", unit), 52), variant: "ok" });
   }
 
   const binaries = [
@@ -1150,7 +1170,7 @@ async function runBootSequence() {
   ];
 
   for (const path of binaries) {
-    systemdLines.push({ text: bootStatus(`Loading ${path}`), variant: "ok" });
+    systemdLines.push({ text: bootStatus(portfolioText("Loading {0}", path)), variant: "ok" });
   }
 
   await printLinesFast(systemdLines, 32);
@@ -1198,7 +1218,7 @@ formEl.addEventListener("submit", (e) => {
   if (!raw.trim()) return;
 
   if (!state.hasName) {
-    printLine(`login: ${raw.trim()}`, "command");
+    printLine(`${portfolioText("login:")} ${raw.trim()}`, "command");
     handlePreName(raw);
     return;
   }
@@ -1248,5 +1268,5 @@ screenEl.addEventListener("click", (event) => {
   if (!state.booting && event.target === screenEl) inputEl.focus({ preventScroll: true });
 });
 
-boot();
+void window.portfolioLanguageReady.then(boot);
 
