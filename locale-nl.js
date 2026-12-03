@@ -114,6 +114,8 @@ window.portfolioDutch = {
   "Verify credential": "Verifieer certificaat",
   "View Lenny Bos's eJPT certificate at full size": "Bekijk het eJPT-certificaat van Lenny Bos op volledige grootte",
   "eJPT Junior Penetration Tester certificate awarded to Lenny Bos on August 29, 2026": "eJPT Junior Penetration Tester-certificaat uitgereikt aan Lenny Bos op 29 augustus 2026",
+  "View Lenny Bos's CyberOps Associate certificate at full size": "Bekijk het CyberOps Associate-certificaat van Lenny Bos op volledige grootte",
+  "Cisco Networking Academy CyberOps Associate certificate awarded to Lenny Bos on September 24, 2026": "Cisco Networking Academy CyberOps Associate-certificaat uitgereikt aan Lenny Bos op 24 september 2026",
   "November 2026": "november 2026",
   "1st": "1e",
   "place at Cisco’s": "plaats bij Cisco’s",
