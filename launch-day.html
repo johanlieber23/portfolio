@@ -2,15 +2,17 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="How Stefano van Tongeren and I built Proof and reached the top 10 at Launch Day Paris." />
+  <script src="./theme.js?v=shared-theme"></script>
   <title>Launch Day Paris | Lenny Bos</title>
   <link rel="icon" href="./favicon.ico" />
   <link rel="stylesheet" href="./portfolio.css" />
   <link rel="stylesheet" href="./backdrop.css" />
   <link rel="stylesheet" href="./site-controls.css" />
-  <link rel="stylesheet" href="./detail-page.css" />
-  <link rel="stylesheet" href="./launch-day.css?v=logo-alignment" />
+  <link rel="stylesheet" href="./detail-page.css?v=shared-theme" />
+  <link rel="stylesheet" href="./launch-day.css?v=shared-theme" />
   <script src="./locale-nl.js" defer></script>
   <script src="./locale.js" defer></script>
   <script src="./launch-day.js" defer></script>
@@ -21,7 +23,13 @@
   <header class="detail-header">
     <div class="detail-header__inner">
       <a href="./index.html#events">Back to events</a>
-      <span data-language-controls></span>
+      <div class="detail-controls">
+        <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
+          <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+        </button>
+        <span data-language-controls></span>
+      </div>
     </div>
   </header>
   <main class="site-main detail-main">

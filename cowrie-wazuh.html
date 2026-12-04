@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="I put a Cowrie SSH honeypot on a public server and used Wazuh to follow what happened after a login. One session showed how easily an alert label can send an investigation in the wrong direction." />
+  <meta name="color-scheme" content="dark light" />
+  <script src="./theme.js?v=shared-theme"></script>
+  <title>Cowrie &amp; Wazuh Threat Hunting | Lenny Bos</title>
+  <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
+  <link rel="stylesheet" href="./portfolio.css" />
+  <link rel="stylesheet" href="./backdrop.css" />
+  <link rel="stylesheet" href="./site-controls.css" />
+  <link rel="stylesheet" href="./detail-page.css?v=shared-theme" />
+  <link rel="stylesheet" href="./project-article.css?v=2" />
+  <script src="./locale-nl.js?v=shared-theme" defer></script>
+  <script src="./locale.js" defer></script>
+  <script src="./scenes.js" defer></script>
+</head>
+<body class="detail-page project-page">
+  <div class="portfolio-backdrop" aria-hidden="true"><canvas data-scene="backdrop" data-panorama></canvas></div>
+  <header class="detail-header">
+    <div class="detail-header__inner">
+      <a href="./index.html#cowrie-wazuh">← Project index</a>
+      <div class="detail-controls">
+        <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
+          <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+        </button>
+        <span data-language-controls></span>
+      </div>
+    </div>
+  </header>
+  <main class="site-main detail-main">
+    <article aria-labelledby="project-title">
+      <header class="project-masthead project-masthead--with-media">
+        <div class="project-intro">
+          <p class="detail-meta">Threat hunting / Detection engineering</p>
+          <h1 id="project-title">Cowrie &amp; Wazuh Threat Hunting</h1>
+          <p class="project-deck">I put a Cowrie SSH honeypot on a public server and used Wazuh to follow what happened after a login. One session showed how easily an alert label can send an investigation in the wrong direction.</p>
+          <div class="project-summary"><span>About 600,000 events in just over two weeks</span><a class="project-source" href="https://medium.com/meetcyber/building-a-threat-hunting-lab-with-cowrie-wazuh-analyzing-nearly-600-000-real-attack-events-12b21b0440cb" target="_blank" rel="noopener noreferrer">Read the case study on Medium</a></div>
+        </div>
+        <figure class="detail-figure project-figure">
+          <a class="project-image" href="./media/wazuh-threat-hunting.png" target="_blank" rel="noopener noreferrer" aria-label="View full-size image">
+            <img src="./media/wazuh-threat-hunting.png" width="953" height="434" alt="Wazuh dashboard showing the honeypot event count" />
+          </a>
+          <figcaption>Wazuh Dashboard shows event volume, alert severity and categories across the collection period.</figcaption>
+        </figure>
+      </header>
+      <div class="project-reader">
+        <aside class="project-rail">
+          <div class="project-stack">
+            <h2>Technical stack</h2>
+            <ul><li>Ubuntu Server</li><li>Contabo VPS</li><li>Cowrie</li><li>Wazuh 4.11.2</li><li>OpenSearch</li><li>JSON</li></ul>
+          </div>
+          <nav class="project-toc" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul><li><a href="#architecture">From public SSH to searchable events</a></li><li><a href="#detections">Writing detections for a full session</a></li><li><a href="#investigation">The alert that changed the investigation</a></li></ul>
+          </nav>
+        </aside>
+        <div class="project-copy">
+          <section aria-labelledby="architecture">
+            <h2 id="architecture" tabindex="-1">From public SSH to searchable events</h2>
+            <p>I ran the stack on a single Contabo VPS with Ubuntu Server. Keeping it on one host made it manageable as a learning environment and let the honeypot collect activity continuously. Cowrie emulated the SSH service and recorded interactions as JSON.</p>
+            <ol class="project-flow">
+              <li><strong>Cowrie</strong><small>Records connections, authentication and session activity.</small></li>
+              <li><strong>Wazuh Manager</strong><small>Reads the JSON log and applies decoders and detection rules.</small></li>
+              <li><strong>OpenSearch / Wazuh Dashboard</strong><small>Indexes alerts and lets me investigate the underlying events.</small></li>
+            </ol>
+          </section>
+          <section aria-labelledby="detections">
+            <h2 id="detections" tabindex="-1">Writing detections for a full session</h2>
+            <p>I wrote rules for connections, successful logins, executed or failed commands, downloads and session closures. Assigning severity and categories gave me useful filters for triage. The dashboard showed the shape of the activity across the deployment. When I wanted to understand intent, I went back to the events in a single session.</p>
+          </section>
+          <section aria-labelledby="investigation">
+            <h2 id="investigation" tabindex="-1">The alert that changed the investigation</h2>
+            <p>After a successful login to the emulated service, the session moved straight to attempted changes to SSH access. Wazuh recorded a failed command and then a file-related alert. Reviewing the surrounding events and the file content showed that the activity involved an SSH public key and pointed to attempted persistence.</p>
+            <p>That changed how I interpret the dashboard. Event categories help me decide where to look. The session timeline and underlying evidence help me decide what actually happened. The event total measures logged activity, so I would use it to describe the volume the lab handled.</p>
+            <figure class="detail-figure project-figure">
+              <a class="project-image" href="./media/wazuh-session-timeline.png" target="_blank" rel="noopener noreferrer" aria-label="View full-size image">
+                <img src="./media/wazuh-session-timeline.png" width="1024" height="148" alt="Wazuh table with the SSH connection, login, command and file alerts listed by timestamp" loading="lazy" />
+              </a>
+              <figcaption>Wazuh events from one SSH session, ordered with the latest activity first.</figcaption>
+            </figure>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

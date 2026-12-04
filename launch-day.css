@@ -5,6 +5,9 @@
 .launch-credits { display: flex; align-items: center; gap: 9px; width: fit-content; margin-top: 18px; color: #fff; }
 .launch-credits img { display: block; object-fit: contain; }
 .launch-credits__openai { margin-inline-start: -16px; }
+html[data-theme="light"] .launch-credits { color: var(--text); }
+html[data-theme="light"] .launch-credits img { filter: brightness(0); }
+html[data-theme="light"] :is(.launch-sticker, .launch-actions .launch-button:not(.launch-button--icon)) { color: var(--surface); }
 .launch-project { max-width: 930px; margin: clamp(34px, 8vw, 96px) auto 0; padding-inline: clamp(16px, 4vw, 42px); }
 .launch-project p { max-width: 72ch; }
 .launch-proof { max-width: 930px; margin-top: clamp(22px, 4vw, 42px); }

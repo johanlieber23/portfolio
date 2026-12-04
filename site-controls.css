@@ -1,6 +1,7 @@
-.language-controls { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
+.language-controls { display: inline-flex; align-items: center; vertical-align: middle; }
 .language-controls button { display: grid; place-items: center; background: transparent; color: inherit; border: 1px solid transparent; border-radius: 6px; width: 33px; height: 32px; padding: 4px; cursor: pointer; }
-.language-controls button[aria-pressed="true"] { border-color: var(--accent, #8a4929); background: var(--accent-soft, #ad68471f); }
+.language-controls button:hover { background: var(--accent-soft, #ad68471f); }
+.language-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .language-controls svg { display: block; width: 23px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px #8887; }
 .article-controls { position: fixed; inset: 9px 12px auto auto; z-index: 12; background: var(--surface, #fff); border: 1px solid var(--line, #ccc); border-radius: 7px; padding: 2px; }
 .event-menu { position: relative; color: inherit; font-size: .85rem; }
@@ -19,12 +20,12 @@
 .page-portfolio .site-header__inner > [data-language-controls] { pointer-events: auto; }
 .page-portfolio .site-header__inner { width: min(100%, 1120px); }
 .page-portfolio .site-header__inner > [data-language-controls] { position: absolute; top: 14px; right: clamp(9px, 2vw, 28px); }
-.page-portfolio .site-header .site-actions { right: calc(clamp(9px, 2vw, 28px) + 77px); }
+.page-portfolio .site-header .site-actions { right: calc(clamp(9px, 2vw, 28px) + 41px); }
 @media (scripting: enabled) {
   .page-portfolio .site-header .site-nav { visibility: visible; opacity: 1; pointer-events: auto; transform: none; }
   .page-portfolio .site-header .site-nav > a { visibility: hidden; }
   .page-portfolio.header-visible .site-header .site-nav > a { visibility: visible; }
-  .page-portfolio .site-header__inner { padding-right: 205px; }
+  .page-portfolio .site-header__inner { padding-right: 169px; }
 }
 .header .header-inner { grid-template-columns: auto 1fr auto auto; }
 .header .header-inner > nav { justify-content: center; }
@@ -43,7 +44,7 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 0 9px;
-    max-width: calc(100vw - 175px);
+    max-width: calc(100vw - 139px);
   }
   .page-portfolio .site-header .site-nav > a { display: block; }
   .terminal-actions .page-switch { padding-inline: 8px; }

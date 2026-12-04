@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
+  <script src="./theme.js?v=shared-theme"></script>
   <title>Lenny Bos - Cyber Security Portfolio</title>
   <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
   <meta name="description" content="Lenny Bos is a Cyber Security student and incoming Rijkswaterstaat intern. Explore projects in detection engineering, Splunk, Wazuh and web application security." />
@@ -13,7 +14,8 @@
   <link rel="stylesheet" href="./portfolio.css?v=skills-spacing" />
   <link rel="stylesheet" href="./backdrop.css?v=fox-cross-card" />
   <link rel="stylesheet" href="./site-controls.css" />
-  <script src="./locale-nl.js" defer></script>
+  <link rel="stylesheet" href="./project-work.css?v=project-work" />
+  <script src="./locale-nl.js?v=project-pages" defer></script>
   <script src="./locale.js" defer></script>
   <script>
     if ((!location.hash || location.hash === "#top") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -118,73 +120,104 @@
       </div>
     </section>
 
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading"><h2 id="projects-title">Projects</h2><span>Selected security work</span></div>
-      <div class="project-list project-list--compact">
-        <article class="project" id="splunk-eol">
-          <div class="project__icon" aria-hidden="true">01</div>
-          <div class="project__body">
-            <div class="project__top"><h3>Splunk EOL Compliance Monitoring</h3><span>Security automation</span></div>
-            <p>I built a Splunk workflow that turns Windows build inventories into support-status reports.</p>
-            <ul class="project__tags"><li>Splunk</li><li>SPL</li><li>PowerShell</li><li>Windows</li><li>Docker</li></ul>
-            <dl class="project__details">
+    <section class="section work-archive" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading work-heading"><h2 id="projects-title">Project index</h2></div>
+      <ul class="work-index">
+        <li>
+          <details class="work-index__item" id="splunk-eol">
+            <summary><span class="work-index__title">Splunk-Patcher</span><small><span>Security automation</span><time datetime="2026">2026</time></small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I built a Splunk workflow that turns Windows build inventories into support-status reports.</p>
+              <dl class="project__details">
               <div><dt>Data collection</dt><dd>PowerShell collects Windows build data and Microsoft lifecycle information. Splunk receives the structured records through HTTP Event Collector.</dd></div>
               <div><dt>Compliance reporting</dt><dd>SPL maps each inventory record to the corresponding lifecycle entry. The dashboards flag unsupported builds and support recurring reports.</dd></div>
             </dl>
-          </div>
-        </article>
-        <article class="project" id="cowrie-wazuh">
-          <div class="project__icon" aria-hidden="true">02</div>
-          <div class="project__body">
-            <div class="project__top"><h3>SSH Honeypot with Cowrie and Wazuh</h3><span>Detection engineering</span></div>
-            <p>I deployed a public Cowrie SSH honeypot and built a Wazuh dashboard to investigate real login attempts and session activity.</p>
-            <ul class="project__tags"><li>Cowrie</li><li>Wazuh</li><li>OpenSearch</li><li>Linux</li><li>SSH</li><li>Log analysis</li></ul>
-            <dl class="project__details">
+              <ul class="project__tags"><li>Splunk</li><li>SPL</li><li>PowerShell</li><li>Windows</li><li>Docker</li></ul>
+              <div class="project__links"><a href="./splunk-patcher.html" target="_blank" rel="noopener noreferrer">View project page</a><a href="https://github.com/johanlieber23/Splunk-Patcher-EOL" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="cowrie-wazuh">
+            <summary><span class="work-index__title">Cowrie &amp; Wazuh</span><small><span>Threat hunting / Detection engineering</span></small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I deployed a public Cowrie SSH honeypot and built a Wazuh dashboard to investigate real login attempts and session activity.</p>
+              <dl class="project__details">
               <div><dt>Detection pipeline</dt><dd>Cowrie records SSH interactions. I wrote Wazuh decoders and rules to turn those logs into alerts indexed in OpenSearch.</dd></div>
               <div><dt>Investigation</dt><dd>The honeypot collected roughly 600,000 attack events in just over two weeks. I reconstructed a session in Wazuh and found that the alert label alone gave an incomplete picture of the activity.</dd></div>
               <div><dt>In development</dt><dd>I’m integrating threat intelligence and adding new detections in Wazuh.</dd></div>
             </dl>
-            <div class="project__links">
-              <a href="https://medium.com/meetcyber/building-a-threat-hunting-lab-with-cowrie-wazuh-analyzing-nearly-600-000-real-attack-events-12b21b0440cb" target="_blank" rel="noopener noreferrer">Read the Cowrie case study</a>
-            </div>
-          </div>
-        </article>
-        <article class="project" id="security-homelab">
-          <div class="project__icon" aria-hidden="true">03</div>
-          <div class="project__body">
-            <div class="project__top"><h3>Security Homelab</h3><span>Security operations</span></div>
-            <p>I built an isolated lab to practise investigating security events in Wazuh.</p>
-            <ul class="project__tags"><li>Wazuh</li><li>VirtualBox</li><li>Linux</li><li>Windows</li><li>SIEM</li></ul>
-            <dl class="project__details">
-              <div><dt>Lab setup</dt><dd>I separated the simulation, target and monitoring roles across virtual machines in VirtualBox and configured Wazuh for central monitoring.</dd></div>
-              <div><dt>Alert review</dt><dd>I compared known activity from controlled simulations with the events and alerts visible in the SIEM.</dd></div>
-            </dl>
-            <div class="project__links">
-              <a href="https://medium.com/@lb0z/building-my-first-enterprise-active-directory-lab-from-scratch-e3ef325e29bb" target="_blank" rel="noopener noreferrer">Related write-up: Active Directory lab</a>
-            </div>
-          </div>
-        </article>
-        <article class="project" id="juice-shop">
-          <div class="project__icon" aria-hidden="true">04</div>
-          <div class="project__body">
-            <div class="project__top"><h3>OWASP Juice Shop Security Assessment</h3><span>Web application security</span></div>
-            <p>I assessed an intentionally vulnerable web application in a controlled lab using Burp Suite and the OWASP Top 10.</p>
-            <ul class="project__tags"><li>Burp Suite</li><li>OWASP Top 10</li><li>Web application testing</li></ul>
-            <dl class="project__details">
+              <ul class="project__tags"><li>Cowrie</li><li>Wazuh</li><li>OpenSearch</li><li>Linux</li><li>SSH</li><li>Log analysis</li></ul>
+              <div class="project__links"><a href="./cowrie-wazuh.html" target="_blank" rel="noopener noreferrer">View project page</a><a href="https://medium.com/meetcyber/building-a-threat-hunting-lab-with-cowrie-wazuh-analyzing-nearly-600-000-real-attack-events-12b21b0440cb" target="_blank" rel="noopener noreferrer">Read case study</a></div>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="rootkit-research">
+            <summary><span class="work-index__title">Rootkit Research and Development</span><small><span>Linux security / Persistence research</span></small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I built a user-space persistence tool in C for TryHackMe King of the Hill matches and examined the evidence it leaves on a Linux host.</p>
+              <div class="project__links"><a href="./tryhackme-koth.html" target="_blank" rel="noopener noreferrer">Read case study</a></div>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="active-directory-lab">
+            <summary><span class="work-index__title">Building My First Enterprise Active Directory Lab</span><small>Identity security</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I built my first enterprise-style Active Directory environment from scratch to understand how a Windows domain is set up and managed.</p>
+              <dl class="project__details">
+                <div><dt>What I configured</dt><dd>I set up domain services, users, security groups and Group Policy in a Windows lab.</dd></div>
+                <div><dt>What I learned</dt><dd>I learned how those pieces work together to manage identities, access and settings across the domain.</dd></div>
+              </dl>
+              <ul class="project__tags"><li>Active Directory</li><li>Windows</li><li>Group Policy</li></ul>
+              <div class="project__links"><a href="./active-directory-lab.html" target="_blank" rel="noopener noreferrer">View project page</a><a href="https://medium.com/@lb0z/building-my-first-enterprise-active-directory-lab-from-scratch-e3ef325e29bb" target="_blank" rel="noopener noreferrer">Read the case study on Medium</a></div>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="security-homelab">
+            <summary><span class="work-index__title">Personal Homelab</span><small>Work in progress</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I’m building a separate homelab of my own. The setup is still in progress.</p>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="juice-shop">
+            <summary><span class="work-index__title">OWASP Juice Shop Security Assessment</span><small>Web application security</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I assessed an intentionally vulnerable web application in a controlled lab using Burp Suite and the OWASP Top 10.</p>
+              <dl class="project__details">
               <div><dt>Scope</dt><dd>The assessment covered SQL injection, cross-site scripting, insecure direct object references and authentication weaknesses.</dd></div>
               <div><dt>Reporting</dt><dd>I documented the impact of each finding and possible fixes.</dd></div>
             </dl>
-          </div>
-        </article>
-        <details class="project-list__more">
-          <summary>More projects (3)</summary>
-          <div class="project-list">
-            <article class="project" id="vanguard-pentest"><div class="project__icon" aria-hidden="true">05</div><div class="project__body"><div class="project__top"><h3>Vanguard Penetration Test</h3><span>Penetration testing</span></div><p>I reviewed Windows privilege boundaries in a grey-box assessment and documented the risks and recommended fixes in a report.</p><ul class="project__tags"><li>Windows</li><li>PowerShell</li><li>PrivescCheck</li><li>Reporting</li></ul><p class="project__note">School assessment in a controlled lab for a fictional organisation.</p><div class="project__links"><a href="./documents/Pentest_Vanguard.pdf" target="_blank" rel="noopener noreferrer">Read the assessment report (PDF)</a></div></div></article>
-            <article class="project" id="python-c2"><div class="project__icon" aria-hidden="true">06</div><div class="project__body"><div class="project__top"><h3>Python C2 Research Lab</h3><span>Security research</span></div><p>Python-based remote administration proof of concept controlled through a Discord bot, built to study command-and-control behaviour and its defensive implications.</p><ul class="project__tags"><li>Python</li><li>C2 research</li><li>Isolated lab</li></ul><p class="project__note">Source code and downloads are intentionally unpublished.</p></div></article>
-            <article class="project" id="network-attack-research"><div class="project__icon" aria-hidden="true">07</div><div class="project__body"><div class="project__top"><h3>Network Attack Research</h3><span>Lab demonstrations</span></div><p>Controlled demonstrations of network attack techniques, their impact and how to detect or mitigate them.</p><div class="project__links"><a href="https://youtu.be/Q5j742jkTKk" target="_blank" rel="noopener noreferrer">Man-in-the-Middle ↗</a><a href="https://youtu.be/SgbNDNdCYZ4" target="_blank" rel="noopener noreferrer">DNS Spoofing ↗</a><a href="https://youtu.be/0zw26tSzFls" target="_blank" rel="noopener noreferrer">DoS Research ↗</a></div></div></article>
-          </div>
-        </details>
-      </div>
+              <ul class="project__tags"><li>Burp Suite</li><li>OWASP Top 10</li><li>Web application testing</li></ul>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="vanguard-pentest">
+            <summary><span class="work-index__title">Vanguard Penetration Test</span><small>Penetration testing</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">I reviewed Windows privilege boundaries in a grey-box assessment and documented the risks and recommended fixes in a report.</p>
+              <ul class="project__tags"><li>Windows</li><li>PowerShell</li><li>PrivescCheck</li><li>Reporting</li></ul>
+              <p class="project__note">School assessment in a controlled lab for a fictional organisation.</p>
+              <div class="project__links"><a href="./documents/Pentest_Vanguard.pdf" target="_blank" rel="noopener noreferrer">Read the assessment report (PDF)</a></div>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="python-c2">
+            <summary><span class="work-index__title">Python C2 Research Lab</span><small>Security research</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">Python-based remote administration proof of concept controlled through a Discord bot, built to study command-and-control behaviour and its defensive implications.</p>
+              <ul class="project__tags"><li>Python</li><li>C2 research</li><li>Isolated lab</li></ul>
+              <p class="project__note">Source code and downloads are intentionally unpublished.</p>
+            </div></details>
+        </li>
+        <li>
+          <details class="work-index__item" id="network-attack-research">
+            <summary><span class="work-index__title">Network Attack Research</span><small>Lab demonstrations</small></summary>
+            <div class="work-detail">
+              <p class="work-detail__lead">Controlled demonstrations of network attack techniques, their impact and how to detect or mitigate them.</p>
+              <div class="project__links"><a href="https://youtu.be/Q5j742jkTKk" target="_blank" rel="noopener noreferrer">Man-in-the-Middle ↗</a><a href="https://youtu.be/SgbNDNdCYZ4" target="_blank" rel="noopener noreferrer">DNS Spoofing ↗</a><a href="https://youtu.be/0zw26tSzFls" target="_blank" rel="noopener noreferrer">DoS Research ↗</a></div>
+            </div></details>
+        </li>
+      </ul>
     </section>
 
     <section class="section" id="technologies" aria-labelledby="technologies-title">
@@ -268,9 +301,8 @@
     <section class="contact" id="contact" aria-labelledby="contact-title"><span class="eyebrow">LET'S CONNECT</span><h2 id="contact-title">Let's build safer systems.</h2><p>I will start my Cyber Security graduation internship at Rijkswaterstaat in February 2027. I am exploring graduate and entry-level roles in security operations, detection engineering and security engineering from July 2027.</p><div class="contact__actions"><a class="button button--primary" href="mailto:lenny.bos07@gmail.com">Email me ↗</a><a class="button button--secondary" href="https://www.linkedin.com/in/lennybos" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div><div class="contact__profiles"><a href="https://github.com/johanlieber23" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://tryhackme.com/p/lb0z" target="_blank" rel="noopener noreferrer">TryHackMe ↗</a><a href="https://ctf.hackthebox.com/user/profile/1011845" target="_blank" rel="noopener noreferrer">Hack The Box ↗</a></div></section>
   </main>
   <footer class="site-footer"><span>Lenny Bos / Netherlands</span><a href="./terminal.html">Explore the terminal ↗</a></footer>
-  <script src="./theme.js?v=scroll-header" defer></script>
   <script src="./portfolio.js" defer></script>
-  <script src="./project-layouts.js" defer></script>
+  <script src="./project-layouts.js?v=project-work" defer></script>
   <script src="./forest-intro.js?v=trim-trees" defer></script>
   <script src="./fox-pet.js" defer></script>
   <script src="./fox-apple.js?v=apple-grab-area" defer></script>

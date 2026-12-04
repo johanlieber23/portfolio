@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A Windows build number tells you what is installed. I built a Splunk workflow to answer the next question: is that release still supported?" />
+  <meta name="color-scheme" content="dark light" />
+  <script src="./theme.js?v=shared-theme"></script>
+  <title>Splunk-Patcher | Lenny Bos</title>
+  <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
+  <link rel="stylesheet" href="./portfolio.css" />
+  <link rel="stylesheet" href="./backdrop.css" />
+  <link rel="stylesheet" href="./site-controls.css" />
+  <link rel="stylesheet" href="./detail-page.css?v=shared-theme" />
+  <link rel="stylesheet" href="./project-article.css?v=2" />
+  <script src="./locale-nl.js?v=project-media" defer></script>
+  <script src="./locale.js" defer></script>
+  <script src="./scenes.js" defer></script>
+</head>
+<body class="detail-page project-page">
+  <div class="portfolio-backdrop" aria-hidden="true"><canvas data-scene="backdrop" data-panorama></canvas></div>
+  <header class="detail-header">
+    <div class="detail-header__inner">
+      <a href="./index.html#splunk-eol">← Project index</a>
+      <div class="detail-controls">
+        <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
+          <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+        </button>
+        <span data-language-controls></span>
+      </div>
+    </div>
+  </header>
+  <main class="site-main detail-main">
+    <article aria-labelledby="project-title">
+      <header class="project-masthead">
+        <p class="detail-meta">Security automation</p>
+        <h1 id="project-title">Splunk-Patcher</h1>
+        <p class="project-deck">A Windows build number tells you what is installed. I built a Splunk workflow to answer the next question: is that release still supported?</p>
+        <div class="project-summary"><span>Windows 10 and 11 Home / Pro</span><a class="project-source" href="https://github.com/johanlieber23/Splunk-Patcher-EOL" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
+      </header>
+      <div class="project-reader">
+        <aside class="project-rail">
+          <div class="project-stack">
+            <h2>Technical stack</h2>
+            <ul><li>PowerShell</li><li>Windows CIM</li><li>Docker</li><li>Splunk HEC</li><li>SPL</li><li>endoflife.date</li></ul>
+          </div>
+          <nav class="project-toc" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul><li><a href="#architecture">Two inputs, one reporting pipeline</a></li><li><a href="#collection">What each collector sends</a></li><li><a href="#reporting">From inventory to a decision</a></li></ul>
+          </nav>
+        </aside>
+        <div class="project-copy">
+          <section aria-labelledby="architecture">
+            <h2 id="architecture" tabindex="-1">Two inputs, one reporting pipeline</h2>
+            <p>I split the workflow in two because endpoint inventory and release lifecycle data change independently. One PowerShell script runs on Windows and records what a machine is running. A second script fetches the published lifecycle data. Splunk receives both streams as structured events over HTTPS through its HTTP Event Collector (HEC).</p>
+            <ul class="project-flow">
+              <li><strong>OS-Retriever.ps1</strong><small>Collects the installed build from the Windows endpoint.</small></li>
+              <li><strong>EOL-Fetcher.ps1</strong><small>Fetches support dates and status for Windows releases.</small></li>
+              <li><strong>Splunk HEC / SPL</strong><small>Ingests both event streams and correlates them for reporting.</small></li>
+            </ul>
+          </section>
+          <section aria-labelledby="collection">
+            <h2 id="collection" tabindex="-1">What each collector sends</h2>
+            <p>The endpoint collector reads the OS version through Windows CIM and the update build revision (UBR) from the registry. It sends the build and revision alongside the hostname, edition label, architecture and a UTC timestamp. That keeps the release build available for matching while preserving the installed revision for investigation.</p>
+            <p>The lifecycle collector reads endoflife.date, filters for Windows 10 and 11 Home and Pro releases, and turns each release into an event with its build, dates and maintenance status. I packaged this collector in Docker so it can run separately from the Windows machines. Both scripts take their HEC endpoint and token from environment variables.</p>
+          </section>
+          <section aria-labelledby="reporting">
+            <h2 id="reporting" tabindex="-1">From inventory to a decision</h2>
+            <p>I use SPL to match the inventory events to lifecycle records and surface unsupported builds in a dashboard. A recurring report can then point to the affected hosts. The dashboard answers a release-support question. A supported release may still be missing individual updates, which is a separate check.</p>
+            <p>The public repository contains the two collectors and the Docker setup. The SPL reporting sits downstream of those collectors.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

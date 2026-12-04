@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="I built Northstar, a fictional company with a Windows domain, to practise the work of a system administrator. I provisioned employees, set security policy and verified that a Finance user could sign in from a domain workstation." />
+  <meta name="color-scheme" content="dark light" />
+  <script src="./theme.js?v=shared-theme"></script>
+  <title>Building My First Enterprise Active Directory Lab | Lenny Bos</title>
+  <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
+  <link rel="stylesheet" href="./portfolio.css" />
+  <link rel="stylesheet" href="./backdrop.css" />
+  <link rel="stylesheet" href="./site-controls.css" />
+  <link rel="stylesheet" href="./detail-page.css?v=shared-theme" />
+  <link rel="stylesheet" href="./project-article.css?v=2" />
+  <script src="./locale-nl.js?v=project-media" defer></script>
+  <script src="./locale.js" defer></script>
+  <script src="./scenes.js" defer></script>
+</head>
+<body class="detail-page project-page">
+  <div class="portfolio-backdrop" aria-hidden="true"><canvas data-scene="backdrop" data-panorama></canvas></div>
+  <header class="detail-header">
+    <div class="detail-header__inner">
+      <a href="./index.html#active-directory-lab">← Project index</a>
+      <div class="detail-controls">
+        <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
+          <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+        </button>
+        <span data-language-controls></span>
+      </div>
+    </div>
+  </header>
+  <main class="site-main detail-main">
+    <article aria-labelledby="project-title">
+      <header class="project-masthead project-masthead--with-media">
+        <div class="project-intro">
+          <p class="detail-meta">Enterprise lab / Identity security</p>
+          <h1 id="project-title">Building My First Enterprise Active Directory Lab</h1>
+          <p class="project-deck">I built Northstar, a fictional company with a Windows domain, to practise the work of a system administrator. I provisioned employees, set security policy and verified that a Finance user could sign in from a domain workstation.</p>
+          <div class="project-summary"><span>corp.northstar.test</span><a class="project-source" href="https://medium.com/@lb0z/building-my-first-enterprise-active-directory-lab-from-scratch-e3ef325e29bb" target="_blank" rel="noopener noreferrer">Read the case study on Medium</a></div>
+        </div>
+        <figure class="detail-figure project-figure">
+          <a class="project-image" href="./media/active-directory-lab.png" target="_blank" rel="noopener noreferrer" aria-label="View full-size image">
+            <img src="./media/active-directory-lab.png" width="930" height="650" alt="Active Directory Users and Computers in the enterprise lab" />
+          </a>
+          <figcaption>The Northstar OU structure in Active Directory Users and Computers.</figcaption>
+        </figure>
+      </header>
+      <div class="project-reader">
+        <aside class="project-rail">
+          <div class="project-stack">
+            <h2>Technical stack</h2>
+            <ul><li>Oracle VirtualBox</li><li>Windows Server 2022</li><li>Windows 11 Pro</li><li>AD DS / DNS</li><li>PowerShell</li><li>Group Policy</li></ul>
+          </div>
+          <nav class="project-toc" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul><li><a href="#architecture">Building the Northstar domain</a></li><li><a href="#provisioning">Provisioning users by department</a></li><li><a href="#policy">Applying a security baseline</a></li><li><a href="#verification">Verifying the setup from the workstation</a></li></ul>
+          </nav>
+        </aside>
+        <div class="project-copy">
+          <section aria-labelledby="architecture">
+            <h2 id="architecture" tabindex="-1">Building the Northstar domain</h2>
+            <p>I built two VirtualBox VMs on an isolated internal network called LAB-NET. DC-01 ran Windows Server 2022 with AD DS and DNS. I promoted it to the domain controller for a new forest, corp.northstar.test. CLIENT-01 used DC-01 for DNS so it could locate the domain services before joining.</p>
+            <ol class="project-flow">
+              <li><strong>DC-01</strong><small>Windows Server 2022 domain controller with AD DS and DNS.</small></li>
+              <li><strong>LAB-NET</strong><small>Isolated internal VirtualBox network.</small></li>
+              <li><strong>CLIENT-01</strong><small>Windows 11 Pro workstation joined to Northstar.</small></li>
+            </ol>
+          </section>
+          <section aria-labelledby="provisioning">
+            <h2 id="provisioning" tabindex="-1">Provisioning users by department</h2>
+            <p>I created separate organizational units for users and workstations in IT, Finance, HR and Sales. Global security groups let me manage department membership consistently. A PowerShell script imported fictional employees from a CSV, created each account in its department OU and added it to the corresponding group.</p>
+          </section>
+          <section aria-labelledby="policy">
+            <h2 id="policy" tabindex="-1">Applying a security baseline</h2>
+            <p>I configured workstation locking, disabled the guest account and enabled PowerShell and process-creation auditing through Group Policy. I kept password and account lockout settings in a separate domain-level policy. That gave me two things to check on the workstation: whether the account worked and whether the intended policies reached it.</p>
+          </section>
+          <section aria-labelledby="verification">
+            <h2 id="verification" tabindex="-1">Verifying the setup from the workstation</h2>
+            <p>The first client ran Windows 11 Home, which could not join the domain. After rebuilding it with Windows 11 Pro, I checked connectivity and DNS, joined it to Northstar and signed in with the provisioned Finance account. I used whoami and whoami /groups to inspect the domain identity and its groups, and gpresult /r to check which policies applied.</p>
+            <figure class="detail-figure project-figure">
+              <a class="project-image" href="./media/northstar-domain-verification.png" target="_blank" rel="noopener noreferrer" aria-label="View full-size image">
+                <img src="./media/northstar-domain-verification.png" width="1024" height="838" alt="Command Prompt on the Northstar workstation showing the domain identity and Finance group" loading="lazy" />
+              </a>
+              <figcaption>On CLIENT-01, the terminal shows the Northstar account and its Finance security group.</figcaption>
+            </figure>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

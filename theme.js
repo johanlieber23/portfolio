@@ -1,30 +1,54 @@
-const themeToggle = document.querySelector(".theme-toggle");
-const storedTheme = localStorage.getItem("portfolio-theme");
+(() => {
+  const root = document.documentElement;
+  const storageKey = "portfolio-theme";
+  const defaultTheme = root.dataset.theme || "dark";
 
-function setTheme(theme) {
-  const isDark = theme === "dark";
-  document.documentElement.dataset.theme = theme;
-  themeToggle?.setAttribute("aria-pressed", String(isDark));
-  themeToggle?.setAttribute(
-    "aria-label",
-    portfolioText(isDark ? "Enable light mode" : "Enable dark mode"),
-  );
-}
+  function readTheme() {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored === "light" || stored === "dark" ? stored : defaultTheme;
+    } catch {
+      return root.dataset.theme || defaultTheme;
+    }
+  }
 
-setTheme(storedTheme || document.documentElement.dataset.theme || (document.body.classList.contains("page-portfolio") ? "dark" : "light"));
+  root.dataset.theme = readTheme();
 
-themeToggle?.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.classList.add("theme-animate");
-  localStorage.setItem("portfolio-theme", nextTheme);
-  setTheme(nextTheme);
-});
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector(".theme-toggle");
 
-window.addEventListener("portfolio-language-change", () => setTheme(document.documentElement.dataset.theme));
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      if (!toggle) return;
+      const isDark = theme === "dark";
+      const label = isDark ? "Enable light mode" : "Enable dark mode";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", window.portfolioText?.(label) ?? label);
+    }
 
-if (document.body.classList.contains("page-portfolio")) {
-  const updateHeader = () => document.body.classList.toggle("header-visible", scrollY > 32);
-  window.addEventListener("scroll", updateHeader, { passive: true });
-  window.addEventListener("pageshow", updateHeader);
-  updateHeader();
-}
+    setTheme(readTheme());
+    toggle?.addEventListener("click", () => {
+      const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.classList.add("theme-animate");
+      try {
+        localStorage.setItem(storageKey, nextTheme);
+      } catch {
+        // The current page can still change theme when storage is disabled.
+      }
+      setTheme(nextTheme);
+    });
+
+    window.addEventListener("portfolio-language-change", () => setTheme(root.dataset.theme));
+    window.addEventListener("pageshow", () => setTheme(readTheme()));
+    window.addEventListener("storage", event => {
+      if (event.key === storageKey || event.key === null) setTheme(readTheme());
+    });
+
+    if (document.body.classList.contains("page-portfolio")) {
+      const updateHeader = () => document.body.classList.toggle("header-visible", scrollY > 32);
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      window.addEventListener("pageshow", updateHeader);
+      updateHeader();
+    }
+  });
+})();

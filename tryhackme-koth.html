@@ -4,49 +4,88 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Lenny Bos reflects on Linux host integrity and incident response after playing TryHackMe King of the Hill." />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
+  <script src="./theme.js?v=shared-theme"></script>
   <title>Rootkit Research and Development | Lenny Bos</title>
   <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
   <link rel="stylesheet" href="./portfolio.css?v=koth-leaderboard" />
   <link rel="stylesheet" href="./backdrop.css" />
   <link rel="stylesheet" href="./site-controls.css" />
-  <link rel="stylesheet" href="./detail-page.css" />
-  <script src="./locale-nl.js" defer></script>
+  <link rel="stylesheet" href="./detail-page.css?v=shared-theme" />
+  <link rel="stylesheet" href="./project-article.css?v=2" />
+  <script src="./locale-nl.js?v=project-media" defer></script>
   <script src="./locale.js" defer></script>
   <script src="./scenes.js" defer></script>
+  <script src="./koth-leaderboard.js" defer></script>
 </head>
-<body class="detail-page">
+<body class="detail-page project-page">
   <div class="portfolio-backdrop" aria-hidden="true"><canvas data-scene="backdrop" data-panorama></canvas></div>
   <header class="detail-header">
     <div class="detail-header__inner">
       <a href="./index.html#selected-work">← Selected work</a>
-      <span data-language-controls></span>
+      <div class="detail-controls">
+        <button class="theme-toggle" type="button" title="Switch color theme" aria-label="Enable light mode" aria-pressed="true">
+          <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+        </button>
+        <span data-language-controls></span>
+      </div>
     </div>
   </header>
   <main class="site-main detail-main">
     <article aria-labelledby="koth-title">
-      <div class="detail-hero detail-split">
-        <div>
+      <header class="project-masthead project-masthead--with-media">
+        <div class="project-intro">
           <p class="detail-meta">TryHackMe / Linux security</p>
           <h1 id="koth-title">Rootkit Research and Development</h1>
-          <p>I spent an extended period playing TryHackMe King of the Hill, where players compete to gain and hold control of a shared lab machine. Once multiple players have privileged access, their scripts and persistence tools can compete for control of the same system. In my matches, that included techniques associated with rootkits. This project explores what those competing changes leave behind for an investigator. <a href="https://help.tryhackme.com/en/articles/6498315-king-of-the-hill-overview">TryHackMe's overview of the game</a></p>
+          <p class="project-deck">I spent an extended period playing TryHackMe King of the Hill, where players compete to gain and hold control of a shared lab machine. Once multiple players have privileged access, their scripts and persistence tools can compete for control of the same system. In my matches, that included techniques associated with rootkits. This project explores what those competing changes leave behind for an investigator.</p>
+          <div class="project-summary"><a href="https://help.tryhackme.com/en/articles/6498315-king-of-the-hill-overview">TryHackMe's overview of the game</a></div>
         </div>
-        <figure class="detail-figure koth-leaderboard">
-          <img src="./media/tryhackme-koth-leaderboard.png" alt="Dutch all-time King of the Hill leaderboard with lb0z ranked third" width="1794" height="771" loading="lazy" />
+        <figure class="detail-figure project-figure koth-leaderboard">
+          <a class="koth-image koth-image--zoom" href="./media/tryhackme-koth-leaderboard.png" aria-label="Enlarge the King of the Hill leaderboard">
+            <img src="./media/tryhackme-koth-leaderboard.png" alt="Dutch all-time King of the Hill leaderboard with lb0z ranked third" width="1794" height="771" />
+          </a>
+          <dialog class="koth-lightbox" aria-labelledby="koth-lightbox-title">
+            <div class="koth-lightbox__header">
+              <strong id="koth-lightbox-title">King of the Hill leaderboard</strong>
+              <form method="dialog"><button type="submit" autofocus>Close</button></form>
+            </div>
+            <div class="koth-lightbox__viewport" tabindex="0">
+              <div class="koth-image">
+                <img src="./media/tryhackme-koth-leaderboard.png" alt="Dutch all-time King of the Hill leaderboard with lb0z ranked third" width="1794" height="771" loading="lazy" />
+              </div>
+            </div>
+          </dialog>
           <figcaption>I reached third place on the Dutch all-time King of the Hill leaderboard with 64 wins.</figcaption>
         </figure>
-      </div>
+      </header>
+      <div class="project-reader">
+        <aside class="project-rail">
+          <div class="project-stack">
+            <h2>Technical stack</h2>
+            <ul><li>C</li><li>Linux</li><li>TryHackMe</li></ul>
+          </div>
+          <nav class="project-toc" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul>
+              <li><a href="#koth-processes">Recognising persistence in user space</a></li>
+              <li><a href="#koth-code">Source excerpt</a></li>
+              <li><a href="#koth-trust">Deciding which evidence to trust</a></li>
+              <li><a href="#koth-takeaway">What I took away</a></li>
+            </ul>
+          </nav>
+        </aside>
+        <div class="project-copy">
+          <section aria-labelledby="koth-processes">
+            <h2 id="koth-processes" tabindex="-1">Recognising persistence in user space</h2>
+            <p>I built a user-space persistence tool in C for King of the Hill matches. It reacts to changes in the game's ownership file. It also adopts a process name that resembles a system service. That distinction matters when investigating an unfamiliar process. A convincing name says little about the executable behind it. The tool operates in user space.</p>
+            <p>Repeated changes to a privileged file are a reason to look at what wrote it and when. I would correlate file-change events with process execution and available audit records, then compare the executable's path and integrity with a known-good baseline. Each observation on its own can have an ordinary explanation. The sequence gives a better account of what happened.</p>
+          </section>
 
-      <section class="detail-panel koth-panel" aria-labelledby="koth-processes">
-        <h2 id="koth-processes">Recognising persistence in user space</h2>
-        <p>I built a user-space persistence tool in C for King of the Hill matches. It reacts to changes in the game's ownership file. It also adopts a process name that resembles a system service. That distinction matters when investigating an unfamiliar process. A convincing name says little about the executable behind it. The tool operates in user space.</p>
-        <p>Repeated changes to a privileged file are a reason to look at what wrote it and when. I would correlate file-change events with process execution and available audit records, then compare the executable's path and integrity with a known-good baseline. Each observation on its own can have an ordinary explanation. The sequence gives a better account of what happened.</p>
-      </section>
-
-      <section class="detail-panel koth-panel" aria-labelledby="koth-code">
-        <h2 id="koth-code">Source excerpt</h2>
-        <figure class="koth-code">
-          <pre><code>#define _GNU_SOURCE
+          <section aria-labelledby="koth-code">
+            <h2 id="koth-code" tabindex="-1">Source excerpt</h2>
+            <figure class="koth-code">
+              <pre><code>#define _GNU_SOURCE
 #include &lt;ctype.h&gt;
 #include &lt;errno.h&gt;
 #include &lt;fcntl.h&gt;
@@ -72,21 +111,23 @@
 
 static const char *g_user = KING_USERNAME;
 static const char *g_path = KING_PATH;</code></pre>
-          <div class="koth-code__redaction" aria-hidden="true">██████████████████████<br />███████████████<br />███████████████████</div>
-          <figcaption>The rest of the source code is withheld for security reasons.</figcaption>
-        </figure>
-      </section>
+              <div class="koth-code__redaction" aria-hidden="true">██████████████████████<br />███████████████<br />███████████████████</div>
+              <figcaption>The rest of the source code is withheld for security reasons.</figcaption>
+            </figure>
+          </section>
 
-      <section class="detail-panel koth-panel" aria-labelledby="koth-trust">
-        <h2 id="koth-trust">Deciding which evidence to trust</h2>
-        <p>Once root access is contested, process listings and logs from that host deserve less weight. If I suspected a rootkit in a real incident, I would isolate the host, preserve the available evidence and compare local observations with logs collected elsewhere. For kernel-level suspicions, I would also compare the system against a trusted baseline from outside the affected installation.</p>
-        <p>Recovering the game objective can feel like a reset, even though the host can still contain changes made earlier. In an incident where I could no longer establish system integrity, I would rebuild from a trusted image and rotate credentials that may have been exposed.</p>
-      </section>
+          <section aria-labelledby="koth-trust">
+            <h2 id="koth-trust" tabindex="-1">Deciding which evidence to trust</h2>
+            <p>Once root access is contested, process listings and logs from that host deserve less weight. If I suspected a rootkit in a real incident, I would isolate the host, preserve the available evidence and compare local observations with logs collected elsewhere. For kernel-level suspicions, I would also compare the system against a trusted baseline from outside the affected installation.</p>
+            <p>Recovering the game objective can feel like a reset, even though the host can still contain changes made earlier. In an incident where I could no longer establish system integrity, I would rebuild from a trusted image and rotate credentials that may have been exposed.</p>
+          </section>
 
-      <section class="detail-panel koth-panel" aria-labelledby="koth-takeaway">
-        <h2 id="koth-takeaway">What I took away</h2>
-        <p>KoTH gave me a concrete scenario for thinking about detection engineering. I would monitor unexpected writes to sensitive files and collect process telemetry off the host. That gives an investigator something to compare against when the system's own view becomes unreliable.</p>
-      </section>
+          <section aria-labelledby="koth-takeaway">
+            <h2 id="koth-takeaway" tabindex="-1">What I took away</h2>
+            <p>KoTH gave me a concrete scenario for thinking about detection engineering. I would monitor unexpected writes to sensitive files and collect process telemetry off the host. That gives an investigator something to compare against when the system's own view becomes unreliable.</p>
+          </section>
+        </div>
+      </div>
     </article>
   </main>
 </body>
