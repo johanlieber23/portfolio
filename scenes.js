@@ -332,9 +332,10 @@ function foxHead(ctx, shoulder, facing, turnDepth, lookBack, headDrop, headTilt,
 
 function drawFox(ctx, x, baseline, scale, stride, pose) {
   const {
-    torso, breadth, head, headDepth, tail, lookBack, headDrop = 0,
+    torso, breadth, head, headDepth, tail, lookBack, headDrop = 0, lookUp = 0,
     stance = 0, crouch = 0, flatGround = false, airborne = 0, dive = 0,
-    spring = 0, tuck = 0, petting = 0, wag = 0, run = 0, wallOffset = 0, wallPlant = 0, wallGrip = 0
+    spring = 0, tuck = 0, petting = 0, wag = 0, run = 0, tailSweep = 0,
+    wallOffset = 0, wallPlant = 0, wallPush = 0, wallGrip = 0, wallStep = 0
   } = pose;
   const ground = flatGround ? baseline : terrainHeight(x, baseline);
   const cadence = 1 - stance;
@@ -355,7 +356,7 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
   ctx.save();
   ctx.translate(...alongBody((-24 - stretch * 5) * torso, -28 + reach * 1.7));
   const wagAngle = petting * (.19 + Math.sin(wag * .023) * .29);
-  ctx.rotate((.15 + Math.sin(stride * .57 - .4) * .23 - spring * .76 - tuck * .38 + dive * .55 - stretch * .20 + wagAngle) * tail + pitch * .35);
+  ctx.rotate((.15 + Math.sin(stride * .57 - .4) * .23 - spring * .76 - tuck * .38 + dive * .55 - stretch * .20 + wagAngle + tailSweep) * tail + pitch * .35);
   ctx.scale(tail, 1);
   ctx.fillStyle = "#9b321a";
   ctx.fill(foxTail);
@@ -383,11 +384,16 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
       (swing + 20 * spring + 29 * tuck + 8 * airborne) * (1 - dive);
     const footGround = flatGround ? ground : terrainHeight(x + foot * scale, baseline);
     let sole = bob + (footGround - ground) / scale - lift;
-    if (wallPlant > 0) {
-      const paw = wallOffset / scale - torso * (leg.rear ? 11 + leg.side * 3 : 3);
-      const height = leg.rear ? -12 + leg.side * 5 : -47 + leg.side * 5;
-      foot += (paw - foot) * wallPlant;
-      sole += (height - sole) * wallPlant;
+    const contact = leg.rear ? wallPush : wallPlant;
+    if (contact > 0) {
+      // Opposite paws share a stride. Push down at the speed of the climb,
+      // then fold the paw towards the chest for the return stroke.
+      const phase = wallStep + leg.phase;
+      const fold = smoothTurn(.36 - Math.cos(phase));
+      const paw = wallOffset / scale - Math.sign(wallOffset) * ((leg.rear ? 6 : 4) + fold * 13);
+      const height = (leg.rear ? -11 : -46) + 11 * Math.sin(phase);
+      foot += (paw - foot) * contact;
+      sole += (height - sole) * contact;
     }
     const joint = (hip + foot) / 2 + (leg.rear ? -4 - 8 * spring : 3 + 13 * tuck) * torso;
     const jointY = (hipY + sole) / 2 - 4 * tuck;
@@ -425,11 +431,13 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
   ctx.translate(0, -28);
   ctx.rotate(pitch);
   ctx.translate(0, 28);
-  const mouth = foxHead(ctx, shoulder, head, headDepth, lookBack, headDrop, -.52 * pitch + .17 * dive + .12 * petting * head, petting);
+  const headTilt = -.52 * pitch + .17 * dive + (.12 * petting - lookUp) * head;
+  const mouth = foxHead(ctx, shoulder, head, headDepth, lookBack, headDrop, headTilt, petting);
   ctx.restore();
   ctx.restore();
   const [mouthX, mouthY] = alongBody(mouth.x, mouth.y);
-  return { x: x + mouthX * scale, y: ground + (mouthY - bob - boundLift) * scale, scale, facing: head, bodyX: x, ground, tail };
+  return { x: x + mouthX * scale, y: ground + (mouthY - bob - boundLift) * scale,
+    scale, facing: head, bodyX: x, ground, torso, tail, stride, lookBack };
 }
 
 function traceForestGround(ctx, start, end, ground) {
@@ -570,6 +578,296 @@ function backdrop(ctx, w, h, x, y, time, gutter, band, daylight, ground, panoram
   }
 }
 
+function drawWoodland(scene, day) {
+  const scale = scene.band ? 1.65 : Math.max(2, Math.round(scene.height / 450));
+  const w = Math.ceil(scene.width / scale);
+  const h = Math.ceil((scene.band || scene.height) / scale);
+  const compact = scene.band > 0;
+  const edge = Math.max(1, Math.round(compact ? w * .28 : scene.gutter / scale));
+  const layer = document.createElement("canvas");
+  layer.width = w;
+  layer.height = h;
+  const ctx = layer.getContext("2d", { alpha: false });
+  let seed = 120938;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function rect(color, x, y, width = 1, height = 1) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.round(width), Math.round(height));
+  }
+  function glow(x, y, radius, color) {
+    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, color);
+    light.addColorStop(1, color.slice(0, 7) + "00");
+    rect(light, x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  const lake = Math.round(h * .655);
+  const sky = day ? ["#cdcdcd","#e9e9e9","#fafafa"] : ["#0b0b0b","#191919","#666666"];
+  rect(verticalFade(ctx, 0, lake, [[0,sky[0]],[.44,sky[1]],[1,sky[2]]]), 0, 0, w, h);
+  const moonX = Math.round(edge * (compact ? .67 : .52));
+  const moonY = Math.round(h * .193);
+  const radius = Math.max(7, Math.floor(Math.min(edge * .164, h * (scene.band ? .115 : .06))));
+  glow(moonX, moonY, radius * 5, day ? "#ffffffc2" : "#99999932");
+  for (let i = 0; i < w * h / 660; i++) {
+    const x = Math.floor(random() * w);
+    const y = Math.floor(random() * h * .53);
+    const intensity = random();
+    if (day || Math.hypot(moonX - x, moonY - y) < radius + 3) continue;
+    if (intensity > .975) {
+      glow(x, y, 6, "#ffffff50");
+      rect("#e3e3e398", x - 1, y, 3);
+      rect("#e3e3e398", x, y - 2, 1, 5);
+    }
+    rect(intensity < .5 ? "#aeaeae47" : intensity < .88 ? "#bfbfbf99" : "#dbdbdb", x, y);
+  }
+  glow(moonX, moonY, radius * 2.2, day ? "#ffffffcc" : "#d9d9d942");
+  for (let y = -radius; y <= radius; y++) {
+    for (let x = -radius; x <= radius; x++) {
+      const r = Math.hypot(x, y) / radius;
+      if (r > 1) continue;
+      const shadow = Math.hypot(x - radius * .48, y + radius * .32) / radius;
+      if (!day && shadow < .93) continue;
+      const color = r > .91 || shadow < 1 ? "#bdbdbd" : (x * 3 + y * 7) % 17 === 0 ? "#cecece" : "#e7e7e7";
+      rect(day ? "#ffffff" : color, moonX + x, moonY + y);
+    }
+  }
+
+  // A few very thin, broken banks of cloud.
+  for (let i = 0; i < w / 49; i++) {
+    const x = random() * w;
+    const y = (.13 + random() * .34) * h;
+    const breadth = (random() * .17 + .045) * h;
+    for (let j = 0; j < 19; j++) {
+      const t = random();
+      rect(day ? "#ffffff37" : "#cbcbcb0f", x + (t - .5) * breadth, y - t * 1.5 + random() * 5,
+        2 + random() * breadth * .69, 1 + random());
+    }
+  }
+
+  // Offset, jagged ridgelines behind the valley.
+  function ridge(index, dark, lit) {
+    let noise = 0;
+    for (let x = 0; x < w; x++) {
+      const distance = Math.min(x, w - x);
+      const k = compact ? x / h + index * .85 :
+        distance / edge * .31 + (x < w / 2 ? .14 : .18) + index * .16;
+      noise = noise * .93 + (random() - .5) * 1.9;
+      const summit = Math.abs(Math.sin(k * 8 + .6)) * .118 + Math.sin(k * 20) * .023;
+      const y = h * (.313 + index * .106 + summit + Math.sin(k * 41) * .009) + noise;
+      rect(dark, x, y, 1, h);
+      const slope = Math.cos(k * 8 + .6) * Math.sin(k * 8 + .6);
+      if (slope < .18) {
+        const facets = .65 + Math.sin(k * 81) * .26 + Math.sin(k * 154) * .16;
+        const depth = h * (.35 - slope) * .13 * facets;
+        rect(lit, x, y, 1, 1 + depth * (.85 + random() * .22));
+        if (depth > h * .032) rect(day ? "#e1e1e1" : "#787878", x, y, 1, depth * random() * .2);
+      }
+    }
+  }
+  ridge(0, day ? "#a3a3a3" : "#353535", day ? "#ececec" : "#525252");
+  ridge(1, day ? "#8c8c8c" : "#292929", day ? "#bdbdbd" : "#414141");
+  const far = day ? ["#808080","#717171","#656565"] : ["#282828","#212121","#171717"];
+  const dark = day ? "#4f4f4f" : "#101010";
+  const tip = day ? "#737373" : "#343434";
+  const front = day ? "#323232" : "#080808";
+
+  function pineTree(x, base, size, shade, rim) {
+    const top = base - size;
+    const trunk = Math.max(1, size * .018);
+    rect(shade, x, top, 1, size + 1);
+    rect(shade, x - trunk * .5, top + .38 * size, trunk, size * .62 + 2);
+    const span = .12 + random() * .08;
+    const count = Math.max(6, Math.floor(Math.sqrt(size) * 3.15));
+    for (let branch = 0; branch < count; branch++) {
+      const level = (branch + .8) / count;
+      const y = top + level * size * .82;
+      for (const dir of [-1, 1]) {
+        const reach = .5 + size * span * Math.pow(level, .93) * (.5 + random() * .61);
+        const drop = (.26 + random() * .42) * reach;
+        for (let j = 0; j <= reach; j++) {
+          const t = j / reach;
+          const yy = y + (t * 1.5 - t * t * .6) * drop;
+          const needles = (1 - t * .7) * (1 + reach * .29);
+          const py = yy - needles * random() * .64;
+          const px = x + j * dir;
+          const length = Math.max(1, yy - py + needles * (.44 + random() * 1.1));
+          rect(shade, px, py, 1, length);
+          if (rim && random() < (dir < 0 ? .54 : .24)) rect(rim, px, py);
+          if (rim && random() < .32) rect(shade, px + dir, py + length, 1, Math.ceil(random() * 3));
+        }
+      }
+    }
+  }
+  for (let n = 0; n < 3; n++) {
+    const width = Math.max(2, h * (.005 + .005 * n));
+    for (let x = 0; x <= w + width; x += width) {
+      const y = lake - h * ((2 - n) * .046 + .025 * Math.sin(17 * x / h + n * 3) + .018);
+      rect(far[n], x, y, Math.ceil(width), h - y);
+      pineTree(x, y, h * (.018 + .022 * n) * (.3 + random()), far[n]);
+    }
+    const fog = verticalFade(ctx, lake - h * .155, lake, [[0,"transparent"],[1,day ? "#f0f0f09c" : "#acacac59"]]);
+    rect(fog, 0, lake - h * .16, w, h * .17);
+  }
+
+  // Inverted rows and short streaks form the water's reflection.
+  for (let y = lake; y < h; y++) {
+    const shift = (random() - .5) * (y - lake) * .18;
+    ctx.drawImage(layer, 0, 2 * lake - y - 1, w, 1, Math.round(shift), y, w, 1);
+  }
+  rect(verticalFade(ctx, lake, h * .88, [[0,day ? "#e6e6e63d" : "#9a9a9a39"],[1,dark]]), 0, lake, w, h);
+  for (let i = 0; i < w * h / 200; i++) {
+    const y = lake + random() * h * .22;
+    const x = random() * w;
+    rect(day ? "#ffffff7b" : "#cccccc4b", x, y, 1 + random() * 12);
+  }
+  const bank = scene.band ? (scene.band - 24) / scale : h * .8525;
+  const treeHeight = Math.min(h, edge * 5.4);
+  for (const side of [0, 1]) {
+    const point = t => (side ? w - t * edge : t * edge);
+    for (let i = 0; i < 36; i++) {
+      const t = random() * (compact ? 1 : 1.2);
+      const y = lake + h * (.13 - t * .062);
+      const size = treeHeight * (.075 + .24 * random()) * (1.25 - .9 * t);
+      if (!compact && t > .42 && t < .82) continue;
+      const skirt = Math.min(edge * .06, size * .14);
+      for (let dx = -skirt; dx <= skirt; dx++) {
+        rect(far[2], point(t) + dx, y - 1 + dx * dx / skirt, 1, h);
+      }
+      pineTree(point(t), y, size, far[2], far[1]);
+    }
+    const grove = side ? [[.02,.63],[.21,.46],[.28,.38],[.38,.29],[.86,.19],[.94,.39],[1.04,.44]]
+      : [[-.01,.55],[.17,.41],[.26,.33],[.38,.22],[.8,.29],[.96,.5],[1.04,.42]];
+    for (const [t, depth] of grove) {
+      if (compact && t > .85) continue;
+      pineTree(point(t), bank + 2, treeHeight * depth, dark, tip);
+    }
+  }
+
+  function cabin(x, y, unit) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(unit, unit);
+    const siding = day ? "#656565" : "#282828";
+    const eave = day ? "#404040" : "#1b1b1b";
+    const light = day ? "#fafafa" : "#dbdbdb";
+    const log = day ? "#898989" : "#484848";
+    glow(0, -7, 40, day ? "#ffffff32" : "#eeeeee45");
+    rect(siding,-21,-14,41,15);
+    for (let i = 0; i < 7; i++) rect(log, -21, -13 + i * 2, 41);
+    rect(eave, 0, -14, 2, 14);
+    rect(eave, -14, -27, 4, 12);
+    rect(tip, -15, -28, 6, 2);
+    for (let i = 0; i < 14; i++) {
+      rect(eave, -13-i, -26+i, 26 + 2*i);
+      rect(i % 3 ? dark : tip, -13-i, -26+i, 24);
+      rect(i === 0 ? tip : siding, 11-i, -26+i, 1 + 2*i);
+      rect(day ? "#c5c5c5" : "#767676", 10-i, -27+i, 2);
+      rect(tip, 12+i, -27+i, 2);
+    }
+    rect(tip, -14, -27, 25);
+    for (const [px,py,width,height] of [[-18,-11,6,6],[-8,-11,5,6],[9,-19,4,4],[12,-10,5,6]]) {
+      rect(eave, px-1, py-1, width+2, height+2);
+      rect(light, px, py, width, height);
+      rect("#ffffff", px, py, width, 2);
+      rect(log, px + width/2, py, 1, height);
+      rect(log, px, py+height/2, width);
+      glow(px + width/2, py+height/2, 9, "#ffffff66");
+    }
+    rect(eave, 4, -10, 6, 11);
+    rect("#bebebe", 5, -9, 3, 5);
+    rect(dark, -23, 0, 46, 2);
+    for (let i = 0; i < 14; i++) {
+      rect(day ? "#ffffff83" : "#d4d4d432", -14-i*.63+Math.sin(i*.65)*2, -30-i*1.6, 2+i*.4, 2);
+    }
+    ctx.restore();
+  }
+
+  const cabinX = Math.floor(edge * (compact ? .69 : .55));
+  const cabinY = Math.round(bank - (scene.band ? 12 : h * .087));
+  const cabinSize = Math.max(.62, Math.min(edge / 105, h / 320));
+  const soil = day ? "#686868" : "#121212";
+  for (let x = 0; x < w; x++) {
+    const slope = Math.max(0, Math.abs(x - cabinX) - 25 * cabinSize);
+    const y = Math.min(terrainHeight(x * scale, bank * scale) / scale, cabinY + slope * .43);
+    rect(front, x, y, 1, h);
+    rect(soil, x, y, 1, 4 + random() * 5);
+    rect(tip, x, y - random() * 2, 1, 2);
+    if (random() > .54) rect(soil, x, y - random() * 4, 1, 4);
+    if (random() > .88) rect(day ? "#aeaeae" : "#737373", x, y - random() * 3);
+    if (random() > .51) rect(tip, x, y + random() * 9, 1 + random() * 3, 1);
+  }
+  cabin(cabinX, cabinY, cabinSize);
+  if (!scene.band) {
+    for (let i = 0; i < 65; i++) {
+      const t = i / 65;
+      const x = cabinX + 6 * cabinSize + Math.sin(t * 7) * edge * .08;
+      rect(i % 4 ? "#dfdfdf3e" : "#ededed64", x + (random() - .5) * 19, cabinY + 2 + t * (bank - cabinY), 1 + random() * 5);
+    }
+    pineTree(edge * .025, bank + h * .07, treeHeight * .605, front, dark);
+    pineTree(w - edge * .016, bank + h * .07, treeHeight * .73, front, dark);
+    for (let i = 0; i < w; i++) {
+      const x = random() * w;
+      const y = bank + (h - bank) * random();
+      rect(day ? "#525252" : "#1c1c1c", x, y, 1 + random() * 4);
+    }
+  }
+
+  return layer;
+}
+
+// Cache the mountain lake and cabin at pixel-art resolution. The moving
+// ASCII trees still use the original sampling grid and pointer response.
+function paintValley(scene, reveal) {
+  const { context: ctx, width, height, daylight, band } = scene;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalAlpha = reveal;
+  if (daylight < 1) {
+    scene.night ??= drawWoodland(scene, false);
+    ctx.drawImage(scene.night, 0, 0, width, band || height);
+  }
+  if (daylight > 0) {
+    scene.day ??= drawWoodland(scene, true);
+    ctx.globalAlpha = daylight * reveal;
+    ctx.drawImage(scene.day, 0, 0, width, band || height);
+  }
+  ctx.restore();
+}
+
+function valleyPines(scene, time, drift, ground) {
+  const { width, height, band, x, ascii, gutter } = scene;
+  const ctx = ascii.context;
+  const span = band ? width * .27 : gutter;
+  const treeScale = Math.min(band || height, span * 5);
+  for (const side of [0, 1]) {
+    const trees = side ? [[.03,.62], [.21,.42], [.39,.3], [.91,.32], [1.01,.50]]
+      : [[.01,.56], [.16,.42], [.29,.31], [.89,.34], [1,.51]];
+    for (const [i, [at, size]] of trees.entries()) {
+      if (band && at > .5) continue;
+      const pos = span * at;
+      const treeX = (side ? width - pos : pos) + x * .17;
+      const treeY = ground + Math.min(0, drift * .1);
+      const treeH = size * treeScale;
+      const treeW = Math.min(span * .52, treeH * .38);
+      const seed = i * 2.8 + side * .84;
+      let breeze = Math.sin(time * .00085 + seed) * Math.min(treeW * .08, 7);
+      const gust = scene.apple?.gust;
+      if (gust && (band || side)) {
+        const along = (treeX - gust.start) / gust.width;
+        const arrival = (gust.direction > 0 ? along : 1 - along) * 295;
+        const t = introProgress(gust.age, arrival, arrival + 975);
+        const bend = Math.sin(t * Math.PI * 2) * (1 - t) ** 1.65;
+        breeze += gust.direction * bend * Math.min(treeW * .30, 29);
+      }
+      pine(ctx, treeX, treeY, treeH, treeW, breeze, 74 + (i % 3) * 25, seed);
+    }
+  }
+  forestFloor(ctx, 0, width, ground, band ? 26 : Math.min(92, height * .11));
+}
+
 const asciiRamp = " .,:;-=+*#%@";
 const nightInks = [[167, 175, 173], [242, 140, 87], [255, 222, 177], [255, 43, 56], [161, 203, 91]];
 const dayInks = [[73, 77, 76], [155, 51, 22], [117, 81, 60], [211, 9, 32], [65, 110, 36]];
@@ -585,7 +883,7 @@ function paintSnowfall(ctx, scene, time) {
   ctx.textBaseline = "middle";
   const flakeCount = Math.round((2 * gutter * height + band * width) / 4400);
   const motion = calmMotion.matches ? 0 : time;
-  ctx.fillStyle = daylight > .5 ? "#547895" : "#dfedf9";
+  ctx.fillStyle = daylight > .5 ? "#686868" : "#ededed";
   for (let i = 0; i < Math.min(160, flakeCount); i++) {
     const depth = (i * .683) % 1;
     const fraction = ((i * .618034) % 1 + motion * (.000035 + depth * .000065)) % 1;
@@ -621,6 +919,34 @@ function clearAsciiSample(ascii) {
   context.fillRect(0, 0, sample.width * cellWidth, sample.height * cellHeight);
 }
 
+// Keep the character grid attached to the fox in flight. Moving the finished
+// glyphs lets the fox travel one pixel at a time without moving the loose apple.
+function paintFoxSprite(scene, x, y, draw) {
+  const { foreground, daylight } = scene;
+  const { context, ascii } = foreground;
+  const sprite = foreground.sprite ??= createAsciiGrid();
+  if (sprite.font !== ascii.font) {
+    sprite.font = ascii.font;
+    sprite.cellWidth = ascii.cellWidth;
+    sprite.cellHeight = ascii.cellHeight;
+    sprite.sample.width = Math.ceil(300 / ascii.cellWidth);
+    sprite.sample.height = Math.ceil(300 / ascii.cellHeight);
+    sprite.context.setTransform(1 / ascii.cellWidth, 0, 0, 1 / ascii.cellHeight, 0, 0);
+  }
+  const left = x - 150;
+  const top = y - 150;
+  clearAsciiSample(sprite);
+  sprite.context.save();
+  sprite.context.translate(-left, -top);
+  const fox = draw(sprite.context);
+  sprite.context.restore();
+  context.save();
+  context.translate(left, top);
+  renderAscii(context, sprite, daylight, 300, 0, 300);
+  context.restore();
+  return fox;
+}
+
 function renderAscii(context, ascii, daylight, width, gutter, band = 0) {
   const { sample, context: sampleContext, cellWidth, cellHeight } = ascii;
   const columns = sample.width;
@@ -632,6 +958,11 @@ function renderAscii(context, ascii, daylight, width, gutter, band = 0) {
     const mixed = rgb.map((value, channel) => Math.round(value + (dayInks[index][channel] - value) * daylight));
     return "rgb(" + mixed.join(",") + ")";
   });
+  // Keep the landscape monochrome without changing the original fox palette.
+  if (context.canvas.dataset.scene === "backdrop") {
+    const gray = Math.round(174 - 121 * daylight);
+    inks[0] = "rgb(" + [gray, gray, gray].join(",") + ")";
+  }
   const fonts = inks.map((_, layer) => layer === 0 ? ascii.font : "700 " + ascii.font);
   const glyphsByInk = inks.map(() => "");
 
@@ -706,10 +1037,21 @@ function paintAsciiBackdrop(scene, y, time, paintForest) {
     scene.daylight = Number.isFinite(interpolated) ? interpolated : Number(root.dataset.theme === "light");
     context.clearRect(0, 0, width, height);
     clearAsciiSample(ascii);
-    backdrop(ascii.context, width, height, x, y, time, gutter, band, scene.daylight, ground, panorama);
-    if (elapsed !== null) paintIntroForest(ascii.context, scene, scene.daylight, time, elapsed);
-    if (foreground) {
+    if (!foreground) {
+      backdrop(ascii.context, width, height, x, y, time, gutter, band, scene.daylight, ground, panorama);
+    } else {
+      // Reveal the valley behind the original intro as the fox jumps.
+      const reveal = elapsed === null ? 1 :
+        smoothTurn(introProgress(elapsed, introTiming.jump + 210, introTiming.land + 150));
+      if (reveal > 0) {
+        paintValley(scene, reveal);
+        valleyPines(scene, time, y, ground);
+      }
+      if (elapsed !== null) paintIntroForest(ascii.context, scene, scene.daylight, time, elapsed);
+      context.save();
+      context.globalAlpha = 1 - reveal * .27;
       renderAscii(context, ascii, scene.daylight, width, fullWidth ? 0 : gutter, fullWidth ? height : band);
+      context.restore();
       if (elapsed === null && scene.snowfall > .001) paintSnowfall(context, scene, time);
     }
   }
@@ -727,8 +1069,11 @@ function paintAsciiBackdrop(scene, y, time, paintForest) {
     if (pet) positionFoxPetTarget(scene, foxAppleBusy(game) ? null : fox);
     if (apple) positionFoxAppleTarget(scene, fox);
   }
-  if (foreground) renderAscii(foreground.context, foreground.ascii, scene.daylight, width, 0, height);
-  else renderAscii(context, ascii, scene.daylight, width, fullWidth ? 0 : gutter, fullWidth ? height : band);
+  if (foreground) {
+    // Let the page cover the idle fox as it scrolls over the mobile forest.
+    const visible = band && !foxAppleBusy(game) ? band - scrollY : height;
+    if (visible > 0) renderAscii(foreground.context, foreground.ascii, scene.daylight, width, 0, visible);
+  } else renderAscii(context, ascii, scene.daylight, width, fullWidth ? 0 : gutter, fullWidth ? height : band);
 }
 
 const paintings = { station, passage, horizon };
@@ -764,7 +1109,9 @@ function paint(scene, time, paintForest = true) {
 
 function animateScenes(time) {
   frameId = null;
-  if (document.hidden || calmMotion.matches) return;
+  if (document.hidden) return;
+  // Restore the idle controls even if the media change arrives between frames.
+  if (calmMotion.matches) return refreshAnimation();
   const visibleScenes = animatedScenes.filter(scene => scene.visible);
   const tick = time - lastPaint >= 30;
   for (const scene of visibleScenes) {
@@ -831,6 +1178,11 @@ for (const canvas of document.querySelectorAll("[data-scene]")) {
     if (introContext) {
       scene.intro = setupForestIntro(panel, introCanvas);
       scene.foreground = { canvas: introCanvas, context: introContext, ascii: createAsciiGrid() };
+      if (scene.apple) {
+        setupGustScroll(scene.apple);
+        scene.apple.drawSprite = (x, y, draw) => paintFoxSprite(scene, x, y, draw);
+        scene.apple.paintGust = (lane, now) => paintFoxGust(scene, lane, now);
+      }
       if (scene.intro) scene.intro.foreground = scene.foreground;
     }
     new MutationObserver(() => {
@@ -841,6 +1193,7 @@ for (const canvas of document.querySelectorAll("[data-scene]")) {
   new ResizeObserver(([entry]) => {
     ({ width: scene.width, height: scene.height } = entry.contentRect);
     if (panel) {
+      scene.night = scene.day = null;
       scene.gutter = Math.max(0, (scene.width - panel.offsetWidth) / 2);
       scene.band = parseFloat(getComputedStyle(panel).getPropertyValue("--forest-band")) || 0;
     }
