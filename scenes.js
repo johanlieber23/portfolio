@@ -274,8 +274,8 @@ function foxEye(ctx, x, y, facing, petting) {
   if (petting < .72) disk(ctx, paper, x + facing, y - .5, 1.65 * (1 - petting));
 }
 
-function foxHead(ctx, shoulder, facing, turnDepth, lookBack, headDrop, headTilt, petting) {
-  const neckX = shoulder + facing * (9 + 5 * lookBack);
+function foxHead(ctx, shoulder, facing, turnDepth, lookBack, headDrop, headTilt, petting, glide) {
+  const neckX = shoulder + facing * (9 + 5 * lookBack + 7 * glide);
   const neckY = -43 + lookBack * 6 + headDrop;
   ctx.beginPath();
   ctx.moveTo(shoulder - 9, -29);
@@ -299,8 +299,8 @@ function foxHead(ctx, shoulder, facing, turnDepth, lookBack, headDrop, headTilt,
 
   for (const side of [-1, 1]) {
     const base = side * (5 + 6 * turnDepth) - 3 * facing;
-    const lean = side * (2 + turnDepth * 3) - facing * 5;
-    const height = side === 1 ? -29 : -26;
+    const lean = side * (2 + turnDepth * 3) - facing * (5 + 11 * glide);
+    const height = (side === 1 ? -29 : -26) + glide * 8;
     fillShape(ctx, "#a1381e", [[base - 5,-8], [base + lean,height], [base + 6,-10]]);
     fillShape(ctx, "#5b2922", [[base - 1,-13], [base + lean,height + 5], [base + 3,-13]]);
   }
@@ -336,17 +336,17 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
     stance = 0, crouch = 0, flatGround = false, airborne = 0, dive = 0,
     spring = 0, tuck = 0, petting = 0, wag = 0, run = 0, tailSweep = 0,
     wallOffset = 0, wallPlant = 0, wallPush = 0, wallGrip = 0, wallStep = 0,
-    path = null, slope = 0
+    path = null, slope = 0, glide = 0
   } = pose;
   const ground = flatGround ? baseline : terrainHeight(x, baseline);
   const cadence = 1 - stance;
   const gallop = run * cadence;
   const reach = Math.sin(stride);
   const suspension = Math.max(0, reach);
-  const stretch = gallop * reach;
-  const boundLift = 19 * gallop * suspension ** 1.4;
-  const bob = Math.cos(stride * 2) * 2.3 * cadence - 4 * gallop * (1 - suspension) - breadth * 3.1 - crouch * 5;
-  const pitch = slope + (-.61 * spring - .24 * tuck + .54 * dive + .12 * petting - .21 * gallop * Math.cos(stride) - wallGrip) * torso;
+  const stretch = gallop * reach * (1 - glide) + glide;
+  const boundLift = 19 * gallop * suspension ** 1.4 * (1 - glide);
+  const bob = (Math.cos(stride * 2) * 2.3 * cadence - 4 * gallop * (1 - suspension) - breadth * 3.1 - crouch * 5) * (1 - glide);
+  const pitch = slope + (-.61 * spring - .24 * tuck + .54 * dive + .12 * petting - .21 * gallop * Math.cos(stride) - wallGrip) * torso * (1 - glide);
   const cos = Math.cos(pitch);
   const sin = Math.sin(pitch);
   const alongBody = (px, py) => [px * cos - (py + 28) * sin, px * sin + (py + 28) * cos - 28];
@@ -355,9 +355,10 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
   ctx.scale(scale, scale);
 
   ctx.save();
-  ctx.translate(...alongBody((-24 - stretch * 5) * torso, -28 + reach * 1.7));
+  ctx.translate(...alongBody((-24 - stretch * 5) * torso, -28 + reach * 1.7 * (1 - glide)));
   const wagAngle = petting * (.19 + Math.sin(wag * .023) * .29);
-  ctx.rotate((.15 + Math.sin(stride * .57 - .4) * .23 - spring * .76 - tuck * .38 + dive * .55 - stretch * .20 + wagAngle + tailSweep) * tail + pitch * .35);
+  const swingAngle = .15 + Math.sin(stride * .57 - .4) * .23 - spring * .76 - tuck * .38 + dive * .55 - stretch * .20 + wagAngle + tailSweep;
+  ctx.rotate((swingAngle * (1 - glide) + glide * (.045 + .04 * reach)) * tail + pitch * .35);
   ctx.scale(tail, 1);
   ctx.fillStyle = "#9b321a";
   ctx.fill(foxTail);
@@ -385,6 +386,13 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
       (swing + 20 * spring + 29 * tuck + 8 * airborne) * (1 - dive);
     const footGround = path ? path(x + foot * scale) : flatGround ? ground : terrainHeight(x + foot * scale, baseline);
     let sole = bob + (footGround - ground) / scale - lift;
+    // Reach in opposite directions, with the far pair slightly behind.
+    // The paws gather on each downbeat without shortening the torso.
+    if (glide) {
+      const extension = (leg.rear ? -1 : 1) * (33 + leg.side * 4 + 9 * Math.sin(stride + leg.side * .55));
+      foot += (hip + extension * torso - foot) * glide;
+      sole += (-12 + leg.side * 2 + Math.cos(gallopStep) - sole) * glide;
+    }
     const contact = leg.rear ? wallPush : wallPlant;
     if (contact > 0) {
       // Opposite paws share a stride. Push down at the speed of the climb,
@@ -397,14 +405,27 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
       sole += (height - sole) * contact;
     }
     const joint = (hip + foot) / 2 + (leg.rear ? -4 - 8 * spring : 3 + 13 * tuck) * torso;
-    const jointY = (hipY + sole) / 2 - 4 * tuck;
-    const toe = torso * 3.4;
+    const jointY = (hipY + sole) / 2 - 4 * tuck + glide * (leg.rear ? 4 : 7);
+    const toe = torso * (3.4 + 4 * glide);
+    if (glide > 0) {
+      ctx.save();
+      ctx.strokeStyle = leg.side < 0 ? "#63281c" : "#9b321a";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 6 * glide;
+      ctx.beginPath();
+      ctx.moveTo(hip, hipY);
+      ctx.quadraticCurveTo(joint, jointY, foot, sole - 3);
+      ctx.lineTo(foot + toe, sole - 3);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.beginPath();
     ctx.moveTo(hip - 5, hipY);
-    ctx.quadraticCurveTo(joint - 4, jointY, foot - 3, sole - 5);
+    const bend = glide * (leg.rear ? -4 : 4) * torso;
+    ctx.quadraticCurveTo(joint - 4, jointY + bend, foot - 3, sole - 5);
     ctx.lineTo(foot - 4 + toe, sole);
     ctx.lineTo(foot + 4 + toe, sole);
-    ctx.quadraticCurveTo(foot + 3, sole - 8, joint + 3, jointY + 4);
+    ctx.quadraticCurveTo(foot + 3, sole - 8, joint + 3, jointY + 4 * (1 - glide) - bend);
     ctx.lineTo(hip + 5, hipY);
     ctx.closePath();
     ctx.fillStyle = leg.side < 0 ? "#63281c" : "#9b321a";
@@ -433,7 +454,8 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
   ctx.rotate(pitch);
   ctx.translate(0, 28);
   const headTilt = -.52 * pitch + .17 * dive + (.12 * petting - lookUp) * head;
-  const mouth = foxHead(ctx, shoulder, head, headDepth, lookBack, headDrop, headTilt, petting);
+  const mouth = foxHead(ctx, shoulder, head, headDepth, lookBack, headDrop * (1 - glide) + 16 * glide,
+    headTilt * (1 - glide), petting, glide);
   ctx.restore();
   ctx.restore();
   const [mouthX, mouthY] = alongBody(mouth.x, mouth.y);

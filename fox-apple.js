@@ -33,7 +33,7 @@ function appleInLane(game, x, y) {
 function startAppleFetch(game, origin, velocity, now, chase = null) {
   if (calmMotion.matches) return;
   const { start, width, viewportWidth } = game.lane;
-  const fox = chase?.passage ? { ...game.fox, scale: chase.scale } : game.fox;
+  const fox = game.fox;
   const speed = Math.min(2.2, Math.hypot(velocity.x, velocity.y));
   const thrown = speed > .23;
   const projectedX = origin.x + (thrown ? clampFoxApple(velocity.x * 390, -850, 850) : 0);
@@ -545,7 +545,7 @@ function paintAppleGame(ctx, game, lane, phase, pet, time) {
     const facing = Math.cos(angle);
     const dip = smoothTurn(introProgress(elapsed, fetch.pickup - 76, fetch.pickup + 35));
     const grip = smoothTurn(introProgress(elapsed, fetch.pickup, fetch.pickup + 165));
-    fetch.stride += Math.abs(x - fetch.previousX) * Math.PI / ((route?.step.size ?? fetch.scale) * (24 + 46 * run));
+    fetch.stride += Math.abs(x - fetch.previousX) * Math.PI / (fetch.scale * (24 + 46 * run));
     fetch.previousX = x;
     const lift = fetch.startLift * (1 - smoothTurn(elapsed / 240));
     const fox = game.drawRunner(ctx, fetch, x, fetch.catchX, lift > 0 ? terrainHeight(x, ground) - lift : ground, fetch.stride, {
