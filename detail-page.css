@@ -1,29 +1,15 @@
 .detail-page {
-  --bg: #151313;
-  --surface: #211b19;
-  --line: #53392e;
-  --text: #fff3e9;
-  --muted: #d3b9ab;
-  --accent: #ffb585;
-  --accent-soft: #ffb58523;
+  --muted: color-mix(in srgb, #aeafb5 var(--forest-night-weight), #555862);
+  --subtle: color-mix(in srgb, #92939b var(--forest-night-weight), #686b74);
+  --accent: var(--text);
+  --accent-soft: color-mix(in srgb, var(--text) 10%, transparent);
   min-height: 100vh;
   isolation: isolate;
 }
 
-html[data-theme="light"] .detail-page {
-  --bg: #faf6f2;
-  --surface: #fffaf6;
-  --line: #dfc7ba;
-  --text: #2e201b;
-  --muted: #654d42;
-  --accent: #934621;
-  --accent-soft: #93462116;
-}
-
 .detail-page .portfolio-backdrop { opacity: .46; }
 html[data-theme="light"] .detail-page .portfolio-backdrop { opacity: .22; }
-.detail-header { position: sticky; top: 0; z-index: 3; background: #171313ee; border-bottom: 1px solid var(--line); }
-html[data-theme="light"] .detail-header { background: #faf6f2f5; }
+.detail-header { position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--bg) 94%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
 .detail-header__inner, .detail-main { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
 .detail-header__inner { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .detail-controls { display: flex; align-items: center; gap: 8px; }
@@ -53,9 +39,9 @@ html[data-theme="light"] .detail-header { background: #faf6f2f5; }
   /* Bounds of the lb0z card in the original 1794 × 771 screenshot. */
   position: absolute;
   inset: 66.5% 48.55% 3.1% 34.4%;
-  border: clamp(1px, .19vw, 3px) solid #d5f971;
+  border: clamp(1px, .19vw, 3px) solid #f0f0f1;
   border-radius: clamp(3px, .6vw, 9px);
-  box-shadow: 0 0 0 1px #151b2a;
+  box-shadow: 0 0 0 1px #111112;
   pointer-events: none;
   content: "";
 }

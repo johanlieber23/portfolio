@@ -65,6 +65,7 @@ html[data-theme="light"] .theme-toggle__icon:last-child { display: none; }
 .hero__headline { max-width: 700px; margin: 0 0 19px; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; font-weight: 500; letter-spacing: -.045em; }
 .hero__headline span { color: var(--subtle); }
 .hero__intro { max-width: 690px; margin: 0 0 26px; color: var(--muted); font-size: 15px; line-height: 2.05; }
+.hero__intro + .hero__intro { margin-top: -13px; }
 .inline-tag { padding: 2px 6px; border: 1px dashed var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 12px; white-space: nowrap; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 44px; padding: 0 20px; border: 1px solid transparent; border-radius: 7px; font-size: 13px; font-weight: 700; text-decoration: none; transition: transform .2s, background .2s, border-color .2s; }
 .button:hover { transform: translateY(-2px); }
@@ -307,16 +308,16 @@ html[data-theme="light"] .theme-toggle__icon:last-child { display: none; }
 .certificate h3 { margin: 8px 0 4px; font-size: 15px; font-weight: 600; }
 .certificate p { margin: 0; color: var(--muted); font-size: 12px; }
 .highlight-award {
-  --award-accent: #edc782;
+  --award-accent: #e5bf74;
   display: grid;
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--award-accent) 24%, var(--line));
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--award-accent) 12%, transparent), transparent 75%), var(--surface);
+  background: var(--surface);
   scroll-margin-top: 80px;
 }
-html[data-theme="light"] .highlight-award { --award-accent: #815019; }
+html[data-theme="light"] .highlight-award { --award-accent: #80541c; }
 .highlight-award__body { padding: clamp(1.25rem, 3.5vw, 2rem); }
 .highlight-award__photo {
   display: block;
@@ -342,7 +343,13 @@ html[data-theme="light"] .highlight-award { --award-accent: #815019; }
   font-weight: 700;
   line-height: 1;
   letter-spacing: -.075em;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--award-accent) 72%, transparent);
+  text-decoration-thickness: .035em;
+  text-underline-offset: .12em;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--award-accent) 38%, transparent);
 }
+html[data-theme="light"] .highlight-award h3 strong { text-shadow: 0 0 14px color-mix(in srgb, var(--award-accent) 18%, transparent); }
 .highlight-award p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 .highlight-award__footer {
   display: flex;
@@ -356,12 +363,14 @@ html[data-theme="light"] .highlight-award { --award-accent: #815019; }
   flex: none;
   width: clamp(44px, 5.6vw, 66px);
   height: auto;
+  filter: grayscale(1) brightness(1.5);
 }
+html[data-theme="light"] .highlight-award__logo { filter: grayscale(1) brightness(.55); }
 .highlight-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--award-accent);
+  color: var(--text);
   font-size: .875rem;
   font-weight: 700;
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
@@ -371,6 +380,13 @@ html[data-theme="light"] .highlight-award { --award-accent: #815019; }
 .eyebrow { color: var(--accent); font: 10px "IBM Plex Mono", monospace; letter-spacing: .1em; }
 .education-item { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
 .education-item:last-child { border-bottom: 1px solid var(--line); }
+#technologies .education-item { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: start; padding-block: 21px; }
+#technologies .education-item p { font-size: 13px; line-height: 1.7; }
+@media (max-width: 560px) {
+  #technologies .section-heading { display: block; }
+  #technologies .section-heading > span { display: block; margin-top: 8px; }
+  #technologies .education-item { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}
 .about > p { max-width: 680px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
 
 .github-activity { padding: 23px 24px 20px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface); }

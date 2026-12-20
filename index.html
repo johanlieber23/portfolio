@@ -7,15 +7,15 @@
   <script src="./theme.js?v=shared-theme"></script>
   <title>Lenny Bos - Cyber Security Portfolio</title>
   <link rel="icon" href="./favicon.ico?v=apple" sizes="16x16 32x32 48x48" />
-  <meta name="description" content="Lenny Bos is a Cyber Security student and incoming Rijkswaterstaat intern. Explore projects in detection engineering, Splunk, Wazuh and web application security." />
+  <meta name="description" content="Lenny Bos studies Cyber Security and works on detection engineering, bug bounty research and web application security within the Dutch NCSC's CVD scope." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./portfolio.css?v=skills-spacing" />
+  <link rel="stylesheet" href="./portfolio.css?v=skills-story" />
   <link rel="stylesheet" href="./backdrop.css?v=fox-cross-card" />
   <link rel="stylesheet" href="./site-controls.css" />
   <link rel="stylesheet" href="./project-work.css?v=project-work" />
-  <script src="./locale-nl.js?v=project-pages" defer></script>
+  <script src="./locale-nl.js?v=skills-story" defer></script>
   <script src="./locale.js" defer></script>
   <script>
     if ((!location.hash || location.hash === "#top") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -67,6 +67,7 @@
       </div>
       <h2 class="hero__headline">Cyber Security Student <span>– Detection Engineering &amp; Offensive Security</span></h2>
       <p class="hero__intro">I study Cyber Security at the Amsterdam University of Applied Sciences and have a background in software development. My projects include Windows compliance monitoring in <span class="inline-tag">Splunk</span>, SSH threat investigation with <span class="inline-tag">Cowrie</span> and <span class="inline-tag">Wazuh</span>, and web application security assessments.</p>
+      <p class="hero__intro">Alongside my defensive projects, I’m now doing bug bounty research and exploring web application security within the Dutch NCSC’s Coordinated Vulnerability Disclosure (CVD) scope. I focus on careful validation and responsible reporting.</p>
       <div class="portfolio-hero-actions">
         <a class="button button--primary" href="./cv/CV_LENNY_BOS.pdf" download="Lenny_Bos_Resume.pdf">Download Resume</a>
         <a class="button button--secondary" href="#selected-work">Selected work</a>
@@ -221,14 +222,14 @@
     </section>
 
     <section class="section" id="technologies" aria-labelledby="technologies-title">
-      <div class="section-heading"><h2 id="technologies-title">Technical Skills</h2><span>Tools I use in coursework and labs</span></div>
+      <div class="section-heading"><h2 id="technologies-title">Skills in practice</h2><span>From logs and labs to responsible vulnerability research</span></div>
       <div class="tech-marquee" data-tech-list="security" aria-label="Security and monitoring tools"><p>Wazuh · Wireshark · Nmap · Burp Suite · Kali Linux · Hack The Box · TryHackMe</p></div>
       <div class="tech-marquee tech-marquee--reverse" data-tech-list="development" aria-label="Systems and development tools"><p>Windows · Linux · PowerShell · VirtualBox · Python · Git · JavaScript · React · WordPress</p></div>
       <div>
-        <div class="education-item"><h3>Security operations</h3><p>Splunk, SPL, Wazuh, SIEM, log analysis and threat investigation</p></div>
-        <div class="education-item"><h3>Offensive security</h3><p>Burp Suite, Nmap, OWASP Top 10 and web application testing</p></div>
-        <div class="education-item"><h3>Programming and automation</h3><p>Python, PowerShell, Bash, JavaScript and PHP</p></div>
-        <div class="education-item"><h3>Infrastructure</h3><p>Linux, Windows, Docker, virtualisation, TCP/IP, DNS and Wireshark</p></div>
+        <div class="education-item"><h3>Security operations</h3><p>I use Splunk and Wazuh to turn noisy events into a timeline I can investigate. In my Cowrie lab, I traced SSH sessions across alerts and checked whether their labels matched what actually happened. I also built a Splunk workflow to flag Windows releases that had reached end of support.</p></div>
+        <div class="education-item"><h3>Offensive security</h3><p>In labs, I use Burp Suite and Nmap to understand how applications and services behave. I’m now applying that work in bug bounty research and within the NCSC’s published CVD scope, following each program’s rules and documenting observations clearly.</p></div>
+        <div class="education-item"><h3>Programming and automation</h3><p>I came to cybersecurity through software development. I write small Python and PowerShell tools to automate repeatable checks, and use Bash, JavaScript and PHP to understand the systems behind my security work.</p></div>
+        <div class="education-item"><h3>Infrastructure</h3><p>I build Windows and Linux environments with virtual machines and Docker to see how identity, services and networks fit together. I use Wireshark and network fundamentals such as TCP/IP and DNS to connect host activity with network evidence.</p></div>
       </div>
     </section>
 
@@ -285,7 +286,7 @@
       <div class="education-item"><time>2023–2025</time><div><h3>MBO Level 4 Software Developer</h3><p>ROC Mondriaan · Graduated in 2025</p></div></div>
     </section>
 
-    <section class="section about" id="about" aria-labelledby="about-title"><div class="section-heading"><h2 id="about-title">Beyond the lab</h2></div><p>I am a Cyber Security student based in the Netherlands. My interests include security operations, detection engineering, incident response, threat intelligence, security engineering and penetration testing. I learn by building controlled environments where I can investigate Windows security, identity, network attacks, privilege escalation and defensive monitoring. Outside my studies, I take part in various sports and keep developing my practical security skills.</p></section>
+    <section class="section about" id="about" aria-labelledby="about-title"><div class="section-heading"><h2 id="about-title">Beyond the lab</h2></div><p>I’m a Cyber Security student based in the Netherlands. I like following a technical question all the way through: building a lab, collecting evidence, testing an idea and explaining the result. That approach connects my detection and incident response projects with my growing focus on web security and responsible disclosure. Outside my studies, I take part in various sports.</p></section>
 
     <section class="section" id="github-activity" aria-labelledby="github-activity-title">
       <div class="section-heading"><h2 id="github-activity-title">GitHub Activity</h2><a href="https://github.com/johanlieber23" target="_blank" rel="noopener noreferrer">View GitHub ↗</a></div>

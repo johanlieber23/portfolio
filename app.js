@@ -24,6 +24,7 @@ const yodaImages = {
 
 function setYodaImage(stateName) {
   yodaGuideEl.classList.remove("yoda-guide--talking");
+  yodaGuideEl.classList.toggle("yoda-guide--typing", stateName === "typing");
   yodaImageEl.src = yodaImages[stateName];
   yodaImageEl.alt = portfolioText(stateName === "sleeping" ? "Sleeping pixel art Yoda" : "Pixel art Yoda");
 }

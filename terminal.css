@@ -190,6 +190,7 @@ html:has(.terminal-stage--booting) { overflow-y: hidden; }
 }
 .yoda-guide__media { position: relative; grid-column: 2; width: 56px; height: 56px; }
 .yoda-guide__media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.yoda-guide--typing .yoda-guide__image { transform: scaleX(-1); }
 .yoda-guide__video, .yoda-guide__canvas, .yoda-guide--talking .yoda-guide__image { display: none; }
 .yoda-guide--talking .yoda-guide__canvas { display: block; }
 
@@ -203,6 +204,7 @@ html:has(.terminal-stage--booting) { overflow-y: hidden; }
   .terminal-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 72px auto; gap: 10px; }
   .yoda-guide { grid-template-columns: 42px minmax(0, 1fr); min-height: 42px; }
   .yoda-guide__media { grid-area: 1 / 1; width: 42px; height: 42px; }
+  .yoda-guide--typing .yoda-guide__image { transform: none; }
   .yoda-guide__speech { grid-column: 2; justify-self: start; }
   .yoda-guide__speech::after {
     inset-inline: -5px auto;
