@@ -33,13 +33,14 @@ function appleInLane(game, x, y) {
 function startAppleFetch(game, origin, velocity, now, chase = null) {
   if (calmMotion.matches) return;
   const { start, width, viewportWidth } = game.lane;
-  const fox = game.fox;
+  const fox = chase?.passage ? { ...game.fox, scale: chase.scale } : game.fox;
   const speed = Math.min(2.2, Math.hypot(velocity.x, velocity.y));
   const thrown = speed > .23;
   const projectedX = origin.x + (thrown ? clampFoxApple(velocity.x * 390, -850, 850) : 0);
   const landing = appleInLane(game, projectedX, Infinity);
-  if (start && landing.x > width && landing.x < start) {
-    landing.x = landing.x < viewportWidth / 2 ? width - 18 * fox.scale : start + 18 * fox.scale;
+  const rightEdge = viewportWidth - width;
+  if (landing.x > width && landing.x < rightEdge) {
+    landing.x = landing.x < viewportWidth / 2 ? width - 18 * fox.scale : rightEdge + 18 * fox.scale;
   }
   // A release frees the apple immediately. Finish the wall jump before
   // starting a ground chase, unless the fox intercepts it in flight.
@@ -54,18 +55,23 @@ function startAppleFetch(game, origin, velocity, now, chase = null) {
   let direction = landing.x >= startX ? 1 : -1;
   const approach = landing.x - direction * reach;
   const otherSide = landing.x + direction * reach;
-  if ((approach < minFox || approach > maxFox) && otherSide >= minFox && otherSide <= maxFox) direction *= -1;
+  const nearCard = width < rightEdge && approach > width - 58 * fox.scale && approach < rightEdge + 58 * fox.scale;
+  if ((approach < minFox || approach > maxFox || nearCard) && otherSide >= minFox && otherSide <= maxFox) direction *= -1;
   const catchX = clampFoxApple(landing.x - direction * reach, minFox, maxFox);
+  const crosses = width < rightEdge && ((startX < width && catchX > rightEdge) ||
+    (startX > rightEdge && catchX < width));
+  const route = crosses && !pivot && !chase?.passage ? planFoxCrossing(fox, game.lane, catchX) : null;
   const drop = Math.max(0, landing.y - origin.y);
   const flight = thrown ? 460 - speed * 65 : pivot ? Math.max(290, 23 * Math.sqrt(drop)) : 290;
-  const run = clampFoxApple(Math.abs(catchX - startX) / .52, 190, 1750);
-  const alreadyFacing = direction * startFacing > .65;
+  const run = route ? route.landAt - crossingRunStart : clampFoxApple(Math.abs(catchX - startX) / .52, 190, 1750);
+  const alreadyFacing = (route?.direction ?? direction) * startFacing > .65;
   const turn = alreadyFacing ? 70 : 185;
   const pickup = Math.max(flight + 105, wait + turn + run);
   game.fetch = {
     now, origin, landX: landing.x, flight, run, turn, pickup, wait, chase: pivot ? chase : null,
     startX, startFacing, scale: fox.scale, catchX, direction,
-    startLift: pivot ? 0 : Math.max(0, terrainHeight(fox.bodyX, game.lane.ground) - fox.ground),
+    route, passage: chase?.passage,
+    startLift: pivot || chase?.passage ? 0 : Math.max(0, terrainHeight(fox.bodyX, game.lane.ground) - fox.ground),
     loft: thrown ? 24 + speed * 32 + clampFoxApple(-velocity.y, 0, 2.2) * 10 : 8,
     spin: thrown ? clampFoxApple(velocity.x * 2.6, -6, 6) : .25,
     laneStart: start, laneWidth: width, stride: 0, previousX: startX
@@ -168,6 +174,10 @@ function appleFetchPosition(fetch, ground, scale, elapsed) {
 }
 
 function resumeFoxRoute(game, lane, now, pet, x, direction, landing = null) {
+  if (lane.width < lane.viewportWidth) {
+    game.onLeft = x < lane.viewportWidth / 2;
+    lane = { ...lane, start: game.onLeft ? 0 : lane.viewportWidth - lane.width };
+  }
   const route = foxRoute(lane.start, lane.width, 0);
   const center = lane.start + lane.width / 2;
   const normalized = route.distance ? clampFoxApple((x - center) / route.distance, -1, 1) : 0;
@@ -180,7 +190,8 @@ function resumeFoxRoute(game, lane, now, pet, x, direction, landing = null) {
 }
 
 function chooseApplePivot(lane, x, target, scale, min, max) {
-  const { start, width, viewportWidth } = lane;
+  const { width, viewportWidth } = lane;
+  const start = viewportWidth - width;
   const edges = [{ edge: 0, away: 1 }, { edge: viewportWidth, away: -1 }];
   if (start > width && x <= width) edges.push({ edge: width, away: -1 });
   if (start > width && x >= start) edges.push({ edge: start, away: 1 });
@@ -483,7 +494,7 @@ function paintApplePursuit(ctx, game, lane, now, pet) {
   } else {
     const facing = Math.cos(chase.angle);
     const turn = Math.sin(chase.angle);
-    fox = drawFox(ctx, chase.x, ground, scale, chase.stride, {
+    fox = game.drawRunner(ctx, chase, chase.x, position.x, ground, chase.stride, {
       torso: facing, breadth: turn, head: facing, headDepth: turn, tail: facing,
       lookBack: 0, stance: 1 - smoothTurn(realizedSpeed / .075), run,
       headDrop: -7 * smoothTurn((terrainHeight(chase.x, ground) - position.y - 40 * scale) / (65 * scale))
@@ -518,17 +529,26 @@ function paintAppleGame(ctx, game, lane, phase, pet, time) {
     const travel = smoothTurn(progress);
     const speed = Math.abs(fetch.catchX - fetch.startX) * 6 * progress * (1 - progress) / fetch.run;
     const run = smoothTurn((speed - .12) / .42);
-    const x = fetch.startX + (fetch.catchX - fetch.startX) * travel;
+    const route = fetch.route;
+    if (route) {
+      route.age = crossingRunStart + Math.max(0, chaseTime - fetch.turn);
+      route.floor = foxPassageFloor(route.crossing.passage, ground);
+      route.step = crossingPoint(route, ground, route.floor, false);
+    }
+    const x = route ? route.step.x : fetch.startX + (fetch.catchX - fetch.startX) * travel;
     const turn = smoothTurn(introProgress(chaseTime, 0, fetch.turn));
     const startAngle = Math.acos(clampFoxApple(fetch.startFacing, -1, 1));
-    const angle = startAngle + ((fetch.direction > 0 ? 0 : Math.PI) - startAngle) * turn;
+    const faceEnd = smoothTurn(introProgress(elapsed, fetch.pickup - 225, fetch.pickup));
+    const runAngle = (route?.direction ?? fetch.direction) > 0 ? 0 : Math.PI;
+    const angle = startAngle + (runAngle - startAngle) * turn +
+      ((fetch.direction > 0 ? 0 : Math.PI) - runAngle) * faceEnd;
     const facing = Math.cos(angle);
     const dip = smoothTurn(introProgress(elapsed, fetch.pickup - 76, fetch.pickup + 35));
     const grip = smoothTurn(introProgress(elapsed, fetch.pickup, fetch.pickup + 165));
-    fetch.stride += Math.abs(x - fetch.previousX) * Math.PI / (fetch.scale * (24 + 46 * run));
+    fetch.stride += Math.abs(x - fetch.previousX) * Math.PI / ((route?.step.size ?? fetch.scale) * (24 + 46 * run));
     fetch.previousX = x;
     const lift = fetch.startLift * (1 - smoothTurn(elapsed / 240));
-    const fox = drawFox(ctx, x, lift > 0 ? terrainHeight(x, ground) - lift : ground, fetch.scale, fetch.stride, {
+    const fox = game.drawRunner(ctx, fetch, x, fetch.catchX, lift > 0 ? terrainHeight(x, ground) - lift : ground, fetch.stride, {
       flatGround: lift > 0, airborne: Math.min(1, lift / 40),
       torso: facing, breadth: Math.sin(angle), head: facing, headDepth: Math.sin(angle),
       tail: facing, lookBack: 0, stance: 1 - smoothTurn(speed / .075), run,
@@ -538,7 +558,7 @@ function paintAppleGame(ctx, game, lane, phase, pet, time) {
     const loose = appleFetchPosition(fetch, ground, game.fruit.scale, elapsed);
     const held = heldApplePosition(fox);
     paintApple(ctx, loose.x + (held.x - loose.x) * grip, loose.y + (held.y - loose.y) * grip,
-      held.scale, loose.angle + (.16 * facing - loose.angle) * grip);
+      loose.scale + (held.scale - loose.scale) * grip, loose.angle + (.16 * facing - loose.angle) * grip);
     if (grip === 1) {
       game.fruit = held;
       resumeFoxRoute(game, lane, now, pet, fetch.catchX, fetch.direction,

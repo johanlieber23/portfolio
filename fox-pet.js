@@ -53,8 +53,9 @@ function positionFoxPetTarget(scene, fox) {
   const { button } = pet;
   if (fox) {
     const { bodyX, ground, scale, tail } = fox;
-    const left = Math.max(band ? 0 : width - gutter, bodyX - (37 + Math.max(0, tail) * 44) * scale);
-    const right = Math.min(width, bodyX + (53 + Math.max(0, -tail) * 28) * scale);
+    const leftSide = scene.apple?.onLeft && !band;
+    const left = Math.max(band || leftSide ? 0 : width - gutter, bodyX - (37 + Math.max(0, tail) * 44) * scale);
+    const right = Math.min(leftSide ? gutter : width, bodyX + (53 + Math.max(0, -tail) * 28) * scale);
     const top = Math.max(0, ground - 80 * scale);
     const bottom = Math.min(height, band ? pet.panel.getBoundingClientRect().top : height, ground + 9 * scale);
     if (right - left >= 18 && bottom - top >= 18) {

@@ -335,7 +335,8 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
     torso, breadth, head, headDepth, tail, lookBack, headDrop = 0, lookUp = 0,
     stance = 0, crouch = 0, flatGround = false, airborne = 0, dive = 0,
     spring = 0, tuck = 0, petting = 0, wag = 0, run = 0, tailSweep = 0,
-    wallOffset = 0, wallPlant = 0, wallPush = 0, wallGrip = 0, wallStep = 0
+    wallOffset = 0, wallPlant = 0, wallPush = 0, wallGrip = 0, wallStep = 0,
+    path = null, slope = 0
   } = pose;
   const ground = flatGround ? baseline : terrainHeight(x, baseline);
   const cadence = 1 - stance;
@@ -345,7 +346,7 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
   const stretch = gallop * reach;
   const boundLift = 19 * gallop * suspension ** 1.4;
   const bob = Math.cos(stride * 2) * 2.3 * cadence - 4 * gallop * (1 - suspension) - breadth * 3.1 - crouch * 5;
-  const pitch = (-.61 * spring - .24 * tuck + .54 * dive + .12 * petting - .21 * gallop * Math.cos(stride) - wallGrip) * torso;
+  const pitch = slope + (-.61 * spring - .24 * tuck + .54 * dive + .12 * petting - .21 * gallop * Math.cos(stride) - wallGrip) * torso;
   const cos = Math.cos(pitch);
   const sin = Math.sin(pitch);
   const alongBody = (px, py) => [px * cos - (py + 28) * sin, px * sin + (py + 28) * cos - 28];
@@ -382,7 +383,7 @@ function drawFox(ctx, x, baseline, scale, stride, pose) {
     const swing = (walkSwing + (gallopSwing - walkSwing) * run) * cadence;
     const lift = leg.rear ? swing + 20 * tuck + (18 + 8 * airborne) * dive + 5 * airborne :
       (swing + 20 * spring + 29 * tuck + 8 * airborne) * (1 - dive);
-    const footGround = flatGround ? ground : terrainHeight(x + foot * scale, baseline);
+    const footGround = path ? path(x + foot * scale) : flatGround ? ground : terrainHeight(x + foot * scale, baseline);
     let sole = bob + (footGround - ground) / scale - lift;
     const contact = leg.rear ? wallPush : wallPlant;
     if (contact > 0) {
@@ -855,9 +856,10 @@ function valleyPines(scene, time, drift, ground) {
       const seed = i * 2.8 + side * .84;
       let breeze = Math.sin(time * .00085 + seed) * Math.min(treeW * .08, 7);
       const gust = scene.apple?.gust;
-      if (gust && (band || side)) {
+      if (gust && (band || gust.crossing || side === Number(gust.start > 0))) {
         const along = (treeX - gust.start) / gust.width;
-        const arrival = (gust.direction > 0 ? along : 1 - along) * 295;
+        const arrival = gust.crossing && !band && side !== Number(gust.start > 0)
+          ? gust.crossing.exitAt : (gust.direction > 0 ? along : 1 - along) * 295;
         const t = introProgress(gust.age, arrival, arrival + 975);
         const bend = Math.sin(t * Math.PI * 2) * (1 - t) ** 1.65;
         breeze += gust.direction * bend * Math.min(treeW * .30, 29);
@@ -1063,7 +1065,7 @@ function paintAsciiBackdrop(scene, y, time, paintForest) {
     return;
   }
 
-  const fox = paintBackdropFox(foreground?.ascii.context ?? ascii.context, band ? 0 : width - gutter,
+  const fox = paintBackdropFox(foreground?.ascii.context ?? ascii.context, band || apple?.onLeft ? 0 : width - gutter,
     band ? width : gutter, ground, phase, Boolean(handoff), interaction, game, time, width);
   if (refreshForest) {
     if (pet) positionFoxPetTarget(scene, foxAppleBusy(game) ? null : fox);
@@ -1181,6 +1183,7 @@ for (const canvas of document.querySelectorAll("[data-scene]")) {
       if (scene.apple) {
         setupGustScroll(scene.apple);
         scene.apple.drawSprite = (x, y, draw) => paintFoxSprite(scene, x, y, draw);
+        scene.apple.drawRunner = (...args) => drawChasingFox(scene, ...args);
         scene.apple.paintGust = (lane, now) => paintFoxGust(scene, lane, now);
       }
       if (scene.intro) scene.intro.foreground = scene.foreground;

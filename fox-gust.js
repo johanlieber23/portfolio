@@ -25,6 +25,7 @@ function setupGustScroll(game) {
     const dt = now - lastTime;
     lastY = y;
     lastTime = now;
+    game.lastScroll = now;
     if (dt > 260) {
       triggered = false;
       distance = 0;
@@ -50,7 +51,7 @@ function setupGustScroll(game) {
 function planFoxGust(fox, lane) {
   const { start, width, ground } = lane;
   const { bodyX, scale, facing, stride } = fox;
-  const compact = start === 0;
+  const compact = width === lane.viewportWidth;
   // Leave the theme and language controls clear on small screens.
   const direction = compact && width < 560 ? -1 : bodyX < start + width / 2 ? 1 : -1;
   const edge = direction > 0 ? start : start + width;
@@ -184,7 +185,7 @@ function paintFoxGust(scene, lane, now) {
   }
   if (!game.gust) {
     const scrolled = game.scrollGustUntil > now;
-    game.windIn ??= (start ? 4800 : 3750) + Math.random() * 1900;
+    game.windIn ??= (scene.band ? 3750 : 4800) + Math.random() * 1900;
     if (game.drag || game.fetch || game.reclaim || pet?.hovered || pet?.amount > .02) {
       game.scrollGustUntil = 0;
       game.windIn = Math.max(4800, game.windIn);
@@ -199,15 +200,28 @@ function paintFoxGust(scene, lane, now) {
       game.windIn = Math.max(2400, game.windIn);
       return null;
     }
-    if (!scrolled && (fox.facing * fox.tail < .995 ||
-        (!start && width < 560 && fox.bodyX < width * .365))) return null;
-    game.gust = planFoxGust(fox, lane);
+    if (!scrolled && (fox.facing * fox.tail < .995 || now - game.lastScroll < 900)) return null;
+    game.gust = scrolled ? planFoxGust(fox, lane) : planFoxCrossing(fox, lane);
+    if (!game.gust) {
+      game.windIn = 1100;
+      return null;
+    }
     game.nextGustAt = now + gustCooldownMs;
   } else {
     game.gust.age += delta;
   }
 
   const gust = game.gust;
+  if (gust.crossing) {
+    const fox = paintSideGust(scene, gust, ground);
+    if (gust.age >= gust.end) {
+      game.gust = null;
+      game.windIn = 32000 + Math.random() * 30000;
+      resumeFoxRoute(game, lane, now, pet, gust.landX, gust.direction,
+        { direction: gust.direction, stride: fox.stride });
+    }
+    return fox;
+  }
   const frame = gustFoxFrame(gust, ground);
   const { x, y, size, stride, pose } = frame;
   const fx = foreground.context;
