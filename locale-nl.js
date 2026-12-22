@@ -529,6 +529,7 @@ window.portfolioDutch = {
   "login:": "naam:",
   "Lenny Bos portfolio · tty1": "Portfolio van Lenny Bos · tty1",
   "← Project index": "← Projectoverzicht",
+  "← Go back": "← Ga terug",
   "View project page": "Bekijk projectpagina",
   "Open full-size screenshot": "Open schermafbeelding op ware grootte",
   "Windows inventory and release lifecycle data": "Windows-inventaris en gegevens over de releaselevenscyclus",
